@@ -162,3 +162,6 @@ kopas* => coparcener
 kopar* => coparcener
 s*iorari => certiorari
 c*iorari => certiorari
+to crore => two crore
+to lakh => two lakh
+yar => yaar

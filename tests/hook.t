@@ -61,6 +61,7 @@ same('The Audi Alto was seized after the expiry of thirty days.');
 same('The road surface was damaged and the mason claimed his wages.');
 is(hook('Heard. Race judicata applies to the offense.'), 'Heard. Res judicata applies to the offence.', 'fix keeps the sentence capital');
 is(hook('The learned council filed the Vakalatnamur. The Council of Ministers met.'), 'The learned counsel filed the vakalatnama. The Council of Ministers met.', 'counsel, not council, after learned');
+is(hook('They want to crore rupees yar, up from 5 lakh to 7 lakh.'), 'They want two crore rupees yaar, up from 5 lakh to 7 lakh.', 'two crore, not to crore');
 is(hook('the honorable Supreme Court held so.'), "The Hon'ble Supreme Court held so.", 'longer fixes win');
 
 hook('Hearing on 15th May, reply by 5th May.');
