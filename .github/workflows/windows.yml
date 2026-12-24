@@ -48,7 +48,8 @@ jobs:
       - name: Install
         run: |
           $t = Get-Date
-          $p = Start-Process dist\Indian-Legal-Dictation-Setup.exe '/VERYSILENT', '/SUPPRESSMSGBOXES', '/LOG=setup.log' -Wait -PassThru
+          $p = Start-Process dist\Indian-Legal-Dictation-Setup.exe '/VERYSILENT', '/SUPPRESSMSGBOXES', '/LOG=setup.log' -PassThru
+          $null = $p.Handle; if (-not $p.WaitForExit(600000)) { Get-Content setup.log -Tail 40; exit 1 }   # not -Wait: that also waits for Handy, which stays open
           "exit $($p.ExitCode) in $([int]((Get-Date) - $t).TotalSeconds) s"
           if ($p.ExitCode) { Get-Content setup.log -Tail 40; exit 1 }
           Get-ChildItem "$env:APPDATA\com.pais.handy" -Recurse -File | Select-Object Length, FullName | Format-Table -Auto
@@ -79,7 +80,7 @@ jobs:
       - name: Switch language, then uninstall
         run: |
           $d = "$env:LOCALAPPDATA\Programs\Indian Legal Dictation"
-          foreach ($l in 'bn', 'ar', 'en') { $p = Start-Process "$d\Dictation.exe" '/language', $l -Wait -PassThru; "$l exit $($p.ExitCode)"; if ($p.ExitCode) { exit 1 } }
+          foreach ($l in 'bn', 'ar', 'en') { $p = Start-Process "$d\Dictation.exe" '/language', $l -PassThru; $null = $p.Handle; $p.WaitForExit(); "$l exit $($p.ExitCode)"; if ($p.ExitCode) { exit 1 } }
           Start-Process "$d\unins000.exe" '/VERYSILENT' -Wait; Start-Sleep 3
           if (Test-Path "$env:APPDATA\com.pais.handy\hooks\transcription") { exit 1 }
           Get-Content "$env:APPDATA\com.pais.handy\settings_store.json"
