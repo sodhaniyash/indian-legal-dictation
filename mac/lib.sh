@@ -6,6 +6,13 @@ DATA="$HOME/Library/Application Support/com.pais.handy"
 STORE="$DATA/settings_store.json"
 HF=https://huggingface.co
 
+# English and Arabic: small and fast.
+FAST_ID=cohere-transcribe-2.0-nano
+FAST_FILE=cohere-transcribe-2.0-nano-Q8_0.gguf
+FAST_URL="$HF/handy-computer/cohere-transcribe-2.0-nano-gguf/resolve/e964315c3683c5c767418452ccce0819f455ac11/$FAST_FILE"
+FAST_SHA=2afb16bce03e75f2c25aefc3dbc0eaba8734a98a6ddb3bba50147d6b6fcbcd89
+
+# Hindi, and English for powerful Macs: four times the size.
 MAIN_ID=Qwen3-ASR-1.7B
 MAIN_FILE=Qwen3-ASR-1.7B-Q8_0.gguf
 MAIN_URL="$HF/handy-computer/Qwen3-ASR-1.7B-gguf/resolve/92282af1610a2db19d66f2bef1e260f5deca782d/$MAIN_FILE"
@@ -28,10 +35,17 @@ fetch() {
   mv "$3.partial" "$3"
 }
 
+get_fast_model() {
+  mkdir -p "$DATA/models"
+  if [ -f "$DATA/models/$FAST_FILE" ]; then return; fi
+  echo "   Downloading the speech model (530 MB, one time)..."
+  fetch "$FAST_URL" "$FAST_SHA" "$DATA/models/$FAST_FILE"
+}
+
 get_main_model() {
   mkdir -p "$DATA/models"
   if [ -f "$DATA/models/$MAIN_FILE" ] || ls "$HOME"/.cache/huggingface/hub/models--handy-computer--Qwen3-ASR-1.7B-gguf/snapshots/*/"$MAIN_FILE" >/dev/null 2>&1; then return; fi
-  echo "   Downloading the speech model (2.2 GB, one time)..."
+  echo "   Downloading the larger speech model (2.2 GB, one time)..."
   fetch "$MAIN_URL" "$MAIN_SHA" "$DATA/models/$MAIN_FILE"
 }
 
@@ -53,7 +67,9 @@ quit_handy() { osascript -e 'quit app "Handy"' 2>/dev/null || true; sleep 1; }
 
 # settings MODEL LANGUAGE add|remove: choose the model and language, and add or
 # remove this project's legal words. Every other setting is kept. "-" leaves
-# the model and language alone.
+# the model and language alone. Add the words only for models that take them as
+# hints. For the others Handy swaps in similar-sounding words itself, which
+# turned "after the expiry" into "after the ex parte".
 settings() {
   if [ -f "$STORE" ]; then cp "$STORE" "$STORE.backup-$(stamp)"; fi
   osascript -l JavaScript - "$STORE" "$HERE/../legal-words.txt" "$1" "$2" "$3" <<'JS'
