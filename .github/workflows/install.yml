@@ -1,0 +1,54 @@
+# Runs the real setup on clean Mac and Windows machines, then has the installed
+# Handy transcribe a test recording. Downloads about 3 GB, so it is started by hand.
+name: install
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: '"mac/Install Dictation.command" < /dev/null'
+      - run: '"mac/Choose Language.command" 3'
+      - run: '"mac/Choose Language.command" 1'
+      - name: Transcribe with the installed app
+        run: |
+          osascript -e 'quit app "Handy"' || true
+          sleep 3
+          say -v Rishi -o t.aiff "The learned counsel filed the vakalatnama under section one thirty eight." || say -o t.aiff "The learned counsel filed the vakalatnama under section one thirty eight."
+          afconvert -f WAVE -d LEI16@16000 -c 1 t.aiff t.wav
+          H=/Applications/Handy.app/Contents/MacOS/Handy
+          "$H" --list-models
+          "$H" --transcribe-file t.wav | tee out.txt
+          grep -i "learned counsel" out.txt
+          HANDY_HOOK_TEST=1 "$HOME/Library/Application Support/com.pais.handy/hooks/transcription" < out.txt
+          "$H" --transcribe-file t.wav --model bengali-whisper-medium-handy
+      - run: '"mac/Uninstall Dictation.command" < /dev/null'
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "" | & "windows\Setup-Dictation.ps1"
+      - run: windows\Choose-Language.ps1 3
+      - run: windows\Choose-Language.ps1 1
+      - name: Transcribe with the installed app
+        run: |
+          . .\windows\lib.ps1
+          Stop-Handy
+          Add-Type -AssemblyName System.Speech
+          $f = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo 16000, Sixteen, Mono
+          $v = New-Object System.Speech.Synthesis.SpeechSynthesizer
+          $v.SetOutputToWaveFile("$PWD\t.wav", $f); $v.Speak('The learned counsel filed the vakalatnama.'); $v.Dispose()
+          $exe = Find-Handy
+          foreach ($a in @('--list-models'), @('--transcribe-file', "$PWD\t.wav"), @('--transcribe-file', "$PWD\t.wav", '--model', 'bengali-whisper-medium-handy')) {
+            $p = Start-Process $exe -ArgumentList $a -Wait -PassThru -NoNewWindow -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+            Get-Content out.txt; Get-Content err.txt -Tail 5; "exit $($p.ExitCode)"
+            if ($p.ExitCode -ne 0) { exit 1 }
+          }
+      - run: echo "" | & "windows\Uninstall-Dictation.ps1"
