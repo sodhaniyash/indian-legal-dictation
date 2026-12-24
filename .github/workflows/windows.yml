@@ -93,7 +93,13 @@ jobs:
       - name: Switch language, then uninstall
         run: |
           $d = "$env:LOCALAPPDATA\Programs\Indian Legal Dictation"
-          foreach ($l in 'bn', 'ar', 'en') { $p = Start-Process "$d\Dictation.exe" '/language', $l -PassThru; $null = $p.Handle; $p.WaitForExit(); "$l exit $($p.ExitCode)"; if ($p.ExitCode) { exit 1 } }
+          function Check-Model($file) {   # Handy drops a model name it does not know and picks another by itself
+            Start-Sleep 8
+            $m = (Get-Content "$env:APPDATA\com.pais.handy\settings_store.json" -Raw | ConvertFrom-Json).settings.selected_model; "Handy uses $m"
+            if (-not $m -or $m -notlike "*$file*") { exit 1 }
+          }
+          # The large model is Handy's own first choice when several are there.
+          foreach ($x in ('bn', 'bengali-whisper'), ('en-large', 'Qwen3-ASR-1.7B-Q8_0'), ('ar', 'cohere-transcribe-2.0-nano-Q8_0'), ('en', 'cohere-transcribe-2.0-nano-Q8_0')) { $l = $x[0]; $p = Start-Process "$d\Dictation.exe" '/language', $l -PassThru; $null = $p.Handle; $p.WaitForExit(); "$l exit $($p.ExitCode)"; if ($p.ExitCode) { exit 1 }; Check-Model $x[1] }
           Start-Process "$d\unins000.exe" '/VERYSILENT' -Wait; Start-Sleep 3
           if (Test-Path "$env:APPDATA\com.pais.handy\hooks\transcription") { exit 1 }
           Get-Content "$env:APPDATA\com.pais.handy\settings_store.json"

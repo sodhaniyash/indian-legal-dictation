@@ -21,6 +21,8 @@ jobs:
           afconvert -f WAVE -d LEI16@16000 -c 1 t.aiff t.wav
           H=/Applications/Handy.app/Contents/MacOS/Handy
           "$H" --list-models
+          # Handy drops a model name it does not know and picks another by itself.
+          grep '"selected_model"' "$HOME/Library/Application Support/com.pais.handy/settings_store.json" | tee /dev/stderr | grep -q cohere-transcribe-2.0-nano-Q8_0
           "$H" --transcribe-file t.wav | tee out.txt
           # What gets typed is the transcript after the rules.
           HANDY_HOOK_TEST=1 "$HOME/Library/Application Support/com.pais.handy/hooks/transcription" < out.txt | tee typed.txt
