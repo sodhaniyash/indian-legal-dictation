@@ -1,52 +1,96 @@
 # Indian Legal Dictation
 
-A small add-on for [Handy](https://github.com/cjpais/Handy), the free offline dictation app. It helps Handy spell Indian legal terms correctly and adds a few spoken editing commands on macOS.
+Offline dictation for people who write Indian legal documents. It sets up [Handy](https://github.com/cjpais/Handy), a free dictation app, with a suitable speech model, a legal word list, and rules that write citations the way Indian courts do.
 
-**Status: early, version 0.1.** The text rules have automated tests. The macOS and Windows installers have not yet been confirmed on a real computer, and there are no known users. Please [report what breaks](../../issues).
+> You say: "the learned counsel relies on section one thirty eight and order seven rule eleven"
+>
+> It types: The learned counsel relies on Section 138 and Order VII Rule 11
 
-## What it adds
+**Status: early, version 0.2.** There are no known users yet. Please [report what breaks](../../issues).
 
-- **A word list** of 50 Indian legal terms (vakalatnama, res judicata, Bharatiya Nyaya Sanhita, Order VIII Rule 1 and so on), loaded into Handy's Custom Words.
-- **Exact fixes for common mishearings** on macOS, such as "race judicata" to "res judicata". You can edit the list in `legal-fixes.txt`.
-- **Spoken commands** on macOS: "new paragraph", "new line", "full stop", "comma", "open bracket", "scratch that", and "correct X to Y".
-- **A one-step setup** that installs Handy, downloads the speech model (1.6 GB) and applies the settings. Existing settings are backed up first.
+## What you get
 
-Handy does the speech recognition. This project is not affiliated with Handy or its author.
+- **A speech model chosen by testing.** Qwen3-ASR 1.7B for English, Hindi and Arabic, and a specialist Whisper model for Bengali.
+- **38 Indian legal terms** given to the model as hints: vakalatnama, res judicata, Bharatiya Nyaya Sanhita and so on. They were chosen because speech models get them wrong.
+- **Citations and common mishearings fixed (macOS only).** "Order eight, Rule one" becomes "Order VIII Rule 1", and "race judicata" becomes "res judicata". You can edit the list in `legal-fixes.txt`.
+- **Spoken commands (macOS only).** "New paragraph", "full stop", "open bracket", "scratch that", "correct X to Y".
+- **A language switcher** for English, Hindi, Bengali and Arabic.
+
+Windows gets the models, the word list and the language switcher. It does not get the fixes or the spoken commands, because Handy has no text hook on Windows.
+
+This project is not affiliated with Handy or its author.
 
 ## Install
 
+You need about 3 GB of free disk space, or 4 GB with Bengali. 8 GB of memory is the least we would try.
+
 - **macOS:** download this repository, right-click `mac/Install Dictation.command`, and choose Open. Allow Microphone and Accessibility for Handy when asked. Hold Option+Space and speak.
-- **Windows:** download this repository and double-click `windows/Install Dictation.bat`. Hold Ctrl+Space and speak. Windows gets the word list only, because Handy's text hook works on macOS and Linux.
+- **Windows:** download this repository and double-click `windows/Install Dictation.bat`. Hold Ctrl+Space and speak.
 
-Read the scripts before you run them. They download Handy from its GitHub releases (macOS) or winget (Windows), and the model from Handy's own server. The model is checked against a fixed SHA-256.
+To change language, open `Choose Language` in the same folder. To undo everything this project added, open `Uninstall Dictation`.
 
-## Accuracy so far
+Read the scripts before you run them. They download Handy from its GitHub releases (macOS) or winget (Windows), and the models from Hugging Face. Each model is checked against a fixed SHA-256. Your existing Handy settings are backed up first.
 
-Word error rate with Whisper large-v3-turbo. Lower is better.
+## How accurate is it?
 
-| Test | Plain | With word list | With word list and fixes |
-|---|---|---|---|
-| 18 legal sentences, 2 synthetic Indian English voices | 7.8% | 3.2% | 1.8% |
-| 60 clips of real Indian English conversation, not legal | 14.7% | not tested | 14.7% (fixes only) |
+**Always proofread, and check every section number, article number, name and date.** In testing, "Section 103" was typed as "Section 13" for one voice.
 
-Do not read 1.8% as real-world accuracy. The voices are synthetic, and the word list and fixes were tuned using the same 18 sentences, which are in `benchmark/`. Nobody has yet measured this with lawyers dictating real work. The conversation clips come from the EdAcc dataset and are not included here.
+Word error rate is the share of words that were wrong. Lower is better.
+
+### English
+
+| Test | Word error rate | Legal terms exactly right |
+|---|---|---|
+| 30 new legal sentences, 4 computer voices | 3.4% (5.6% without the macOS rules) | 81% (71%) |
+| 44 legal sentences, 4 computer voices | 2.2% (3.7%) | 86% (77%) |
+| The same 44 at four mixes of speed and pitch | 4.5% overall. Three mixes were 1.1% to 1.8%; one was 14.1% because of a single failed clip (see below) | 88% |
+| 60 clips of 3 real Indian speakers chatting, not legal | 9.1% | not applicable |
+
+On the same 60 real-speaker clips, Whisper large-v3-turbo got 11.0% of words wrong. On a separate set of 70 legal sentences used for tuning, Whisper large-v3-turbo with no help got only 59% of legal terms right.
+
+How to read this:
+
+- The legal sentences were read by computer voices. **Nobody has yet measured this with lawyers dictating real work**, and results will probably be worse.
+- The 44 and 30 sentence sets were scored before their mistakes were used to improve the rules. The 30 sentence set was run twice: the first run showed that citation numbers in the word list were turning "Article 227" into "Article 226", so those were removed. The first run scored 3.6% and 79%.
+- One of 176 speed and pitch recordings made the model repeat the word list instead of the speech. Handy 0.10.1 and later detects this and types nothing, so you would need to say it again.
+
+### Other languages
+
+Each was tested on 40 recordings of people reading general sentences, from the FLEURS dataset. None were legal.
+
+| Language | Model | Word error rate |
+|---|---|---|
+| Hindi | Qwen3-ASR 1.7B | 15.7% |
+| Bengali | BengaliAI Whisper medium | 14.6% |
+| Arabic | Qwen3-ASR 1.7B | 15.7% |
+| Urdu | Whisper large-v3-turbo | 23.2%, so it is not offered in the switcher |
+
+- **Bengali** comes without punctuation.
+- **Mixed Hindi and English** works in part. English words are typed in Hindi script ("print" becomes "प्रिंट"), and some phrases are dropped. We do not have a fair score for it.
+- The legal word list and citation rules are for English only.
+
+The sentences and scoring script are in [`benchmark/`](benchmark).
 
 ## Limits
 
-- Punctuation words are always treated as commands. If you say "comma" as an ordinary word, you get a comma.
-- Hindi, Urdu and Arabic had a small trial only. Bengali and mixed Hindi-English were weak.
-- Always proofread. A legal document can be wrong in ways a spelling list cannot catch.
+- Punctuation words are always treated as commands on macOS. If you say "comma" as an ordinary word, you get a comma.
+- A legal document can be wrong in ways a spelling list cannot catch.
 
 ## Privacy
 
-Speech is transcribed on your computer. Handy keeps its own history, which you can turn off in its settings, and Handy has an optional AI post-processing feature that can use online services if you switch it on. On macOS this add-on also saves your most recent dictation as plain text, readable only by your user account, in `hooks/last_dictation.txt`. "Correct X to Y" needs it.
+Speech is transcribed on your computer. Handy keeps its own history, which you can turn off in its settings. It also has an optional AI post-processing feature that can use online services if you switch it on. On macOS this project saves your most recent dictation as plain text, readable only by your user account, in `hooks/last_dictation.txt`. "Correct X to Y" needs it.
 
 ## Contributing
 
-The most useful contributions are misheard legal terms: what you said, what was typed, and your operating system. **Never post client names, case details or recordings of real matters.** Run `prove tests/` before sending a change to the rules.
+The most useful contributions are misheard legal terms: what you said, what was typed, your language and your operating system. **Never post client names, case details or recordings of real matters.** Run `prove tests/` before sending a change to the rules.
 
 ## Credits
 
-Parts of this project were written with AI assistance (Claude). Handy is by CJ Pais and is MIT licensed. Whisper is by OpenAI and is MIT licensed. Neither is bundled here.
+- [Handy](https://github.com/cjpais/Handy) by CJ Pais, MIT.
+- [Qwen3-ASR](https://huggingface.co/handy-computer/Qwen3-ASR-1.7B-gguf) by the Qwen team, Apache 2.0, converted by the Handy project.
+- [BengaliAI Whisper medium](https://huggingface.co/bengaliAI/tugstugi_bengaliai-asr_whisper-medium) by Erdene-Ochir Tuguldur, Apache 2.0, [converted by Omnixima](https://huggingface.co/omnixima/bengaliai-whisper-medium-gguf). The setup changes one byte of its header after download so that Handy does not drop the first word.
+- Test recordings: FLEURS (Google, CC BY 4.0) and EdAcc (University of Edinburgh). They are not included here.
+
+None of the models or apps are bundled. Parts of this project were written with AI assistance (Claude).
 
 [MIT licence](LICENSE).
