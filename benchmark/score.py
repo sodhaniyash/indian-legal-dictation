@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """Score transcripts against the benchmark sentences.
 
-usage: score.py SET transcripts.jsonl [...]     (SET is dev or heldout)
+usage: score.py SET transcripts.jsonl [...]     (SET is dev, heldout or final)
 
 Each transcript line is {"f": "SET_NN_VOICE.mp3", "h": "text"}, where NN is the
 sentence number starting at 00. Prints word error rate and the share of
 [bracketed] legal terms that came out right, before and after the macOS rules.
 """
-import collections, json, os, re, subprocess, sys
+import collections, json, os, re, shutil, subprocess, sys, tempfile
 import jiwer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-HOOK = os.path.join(HERE, "..", "mac", "transcription")
+# The hook reads legal-fixes.txt from its own folder, as when installed.
+TMP = tempfile.mkdtemp()
+HOOK = shutil.copy(os.path.join(HERE, "..", "mac", "transcription"), TMP)
+shutil.copy(os.path.join(HERE, "..", "legal-fixes.txt"), TMP)
 
 
 def norm(s):
@@ -49,3 +52,4 @@ def main():
 
 
 main()
+shutil.rmtree(TMP)
