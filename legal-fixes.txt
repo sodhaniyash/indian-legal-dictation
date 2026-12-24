@@ -1,0 +1,23 @@
+# Mishearings to fix automatically. Format: heard => correct
+# Only exact phrases are replaced; nothing else is changed.
+ex-party => ex parte
+ex party => ex parte
+exparte => ex parte
+race judicata => res judicata
+raised judicata => res judicata
+rise judicata => res judicata
+sub-judice => sub judice
+sub-Judas => sub judice
+prime facie => prima facie
+prima facia => prima facie
+so motu => suo motu
+suo moto => suo motu
+Indian Panel Code => Indian Penal Code
+Hobielli => Hon'ble
+Hobialli => Hon'ble
+honourable High Court => Hon'ble High Court
+honorable High Court => Hon'ble High Court
+honourable Supreme Court => Hon'ble Supreme Court
+honorable Supreme Court => Hon'ble Supreme Court
+vakalat nama => vakalatnama
+lock adalat => Lok Adalat

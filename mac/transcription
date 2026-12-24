@@ -1,0 +1,84 @@
+#!/usr/bin/perl
+# Voice-command layer for Handy (macOS). Rule-based only: it turns spoken
+# commands into edits, applies the exact replacements in legal-fixes.txt, and
+# leaves every other word as transcribed.
+#
+# Commands (say them on their own, or inside a sentence):
+#   new paragraph | new line
+#   full stop | comma | question mark | colon | semicolon
+#   open bracket | close bracket | open quote | close quote
+#   scratch that                     (inside a dictation: drops the sentence before it)
+#   scratch that | delete that       (said alone: undoes the last dictation)
+#   correct X to Y | replace X with Y   (said alone: fixes the last dictation)
+#   undo | undo that                 (said alone)
+use strict; use warnings; use utf8;
+binmode(STDIN,':encoding(UTF-8)'); binmode(STDOUT,':encoding(UTF-8)');
+# Files live next to this hook. The last dictation is kept, readable only by
+# this user, so that "correct X to Y" has something to work on.
+(my $dir = $0) =~ s{[^/]*$}{};
+my $state = "${dir}last_dictation.txt";
+umask 077;
+local $/; my $t = <STDIN> // ''; $t =~ s/\s+\z//;
+
+sub keystroke_undo {
+    return if $ENV{HANDY_HOOK_TEST};
+    system('/usr/bin/osascript','-e','tell application "System Events" to keystroke "z" using command down');
+    select(undef,undef,undef,0.15);
+}
+sub save_last { my ($s)=@_; if (open(my $f,'>:encoding(UTF-8)',$state)) { print $f $s; close $f; } }
+sub read_last { open(my $f,'<:encoding(UTF-8)',$state) or return ''; local $/; my $s=<$f>; close $f; return $s // ''; }
+
+# Fix known mishearings of legal words (list in legal-fixes.txt next to this hook).
+my $fixes = "${dir}legal-fixes.txt";
+if (open(my $fh,'<:encoding(UTF-8)',$fixes)) {
+    my $all = <$fh> // '';
+    for my $l (split /\n/, $all) {
+        next if $l =~ /^\s*(#|$)/;
+        my ($from,$to) = map { s/^\s+|\s+$//gr } split /=>/, $l, 2;
+        next unless defined $to && length $from;
+        $t =~ s/(?<![\w'-])\Q$from\E(?![\w'-])/$to/gi;
+    }
+    close $fh;
+}
+
+my $bare = lc $t; $bare =~ s/[[:punct:]]+//g; $bare =~ s/^\s+|\s+$//g; $bare =~ s/\s+/ /g;
+
+# --- Commands said on their own -------------------------------------------
+if ($bare =~ /^(?:delete that|scratch that|undo|undo that)$/) {
+    keystroke_undo(); save_last(''); print ''; exit 0;
+}
+if ($t =~ /^\s*(?:correct|change|replace)\s+(.+?)\s+(?:to|with|into)\s+(.+?)[.!?]?\s*$/i) {
+    my ($from,$to)=($1,$2); my $last=read_last();
+    my $find = qr/(?<!\w)\Q$from\E(?!\w)/i;   # whole words: "5" must not match in "15"
+    if ($last =~ $find) {
+        $last =~ s/$find/$to/; keystroke_undo(); save_last($last); print $last; exit 0;
+    }
+    # Nothing to correct: fall through and type the words as spoken.
+}
+
+# --- Commands inside a dictation -------------------------------------------
+my %punct = ('full stop'=>'.', 'comma'=>',', 'question mark'=>'?',
+             'colon'=>':', 'semicolon'=>';', 'semi colon'=>';', 'exclamation mark'=>'!',
+             'open bracket'=>' (', 'close bracket'=>')', 'open quote'=>' "', 'close quote'=>'"');
+# "scratch that" removes the sentence or clause just before it.
+while ($t =~ /[,.]?\s*\bscratch that\b[,.]?\s*/i) {
+    my ($pre,$post) = ($`, $');
+    $pre =~ s/(?:^|(?<=[.!?]))\s*[^.!?]*\z//;   # drop the last sentence of $pre
+    $t = $pre . ($pre ne '' && $post ne '' ? ' ' : '') . $post;
+}
+for my $k (sort { length($b) <=> length($a) } keys %punct) {
+    my $v=$punct{$k};
+    if ($v =~ /[.?!]/) {   # sentence end: capitalise the word that follows
+        $t =~ s/[,.]?\s*\b\Q$k\E\b[,.]?(\s*)(\w?)/$v$1\u$2/gi;
+    } else {
+        $t =~ s/[,.]?\s*\b\Q$k\E\b[,.]?/$v/gi;
+    }
+}
+$t =~ s/\s*\bnew paragraph\b[,.]?\s*/\n\n/gi;
+$t =~ s/\s*\bnew line\b[,.]?\s*/\n/gi;
+# Capitalise after new lines; tidy spaces. Text after a full stop the speaker
+# did not dictate is left alone, so "Ram vs. state" is not changed.
+$t =~ s/(\n)(\p{Ll})/$1\u$2/g;
+$t =~ s/^(\p{Ll})/\u$1/;
+$t =~ s/[ \t]+([.,;:?!)])/$1/g; $t =~ s/\( /(/g; $t =~ s/[ \t]{2,}/ /g; $t =~ s/^ +//mg;
+save_last($t); print $t;

@@ -1,0 +1,39 @@
+#!/usr/bin/perl
+# Run: prove tests/
+use strict; use warnings; use utf8;
+use Test::More; use File::Temp 'tempdir'; use File::Copy 'copy'; use FindBin;
+binmode(Test::More->builder->$_, ':encoding(UTF-8)') for qw(output failure_output);
+$ENV{HANDY_HOOK_TEST} = 1;    # no real keystrokes
+my $d = tempdir(CLEANUP => 1);
+copy("$FindBin::Bin/../mac/transcription", "$d/transcription") or die $!;
+copy("$FindBin::Bin/../legal-fixes.txt", "$d/legal-fixes.txt") or die $!;
+
+sub hook {
+    my ($in) = @_;
+    open(my $o, '>:encoding(UTF-8)', "$d/in") or die $!; print $o $in; close $o;
+    open(my $p, '-|:encoding(UTF-8)', "perl '$d/transcription' < '$d/in'") or die $!;
+    local $/; my $out = <$p> // ''; close $p; is($?, 0, "exit 0: $in"); return $out;
+}
+sub same { is(hook($_[0]), $_[0], "unchanged: $_[0]") }
+
+# Ordinary legal sentences must come through untouched.
+open(my $b, '<:encoding(UTF-8)', "$FindBin::Bin/../benchmark/sentences.txt") or die $!;
+while (<$b>) { chomp; same($_) if length }
+same('It was filed within the period of limitation.');
+same('Please delete that clause from the draft.');
+same('See the next line of the order.');
+same('Ram vs. state of Kerala was cited.');
+same('अदालत ने ज़मानत अर्ज़ी खारिज कर दी है।');
+
+is(hook('The order is bad full stop it must go'), 'The order is bad. It must go', 'full stop');
+is(hook('First point new paragraph second point'), "First point\n\nSecond point", 'new paragraph');
+is(hook('the Act open bracket as amended close bracket applies'), 'The Act (as amended) applies', 'brackets');
+is(hook('Keep this. Drop this. Scratch that. And go on.'), 'Keep this. And go on.', 'scratch that');
+is(hook('It is hit by race judicata.'), 'It is hit by res judicata.', 'mishearing fixed');
+
+hook('Hearing on 15th May, reply by 5th May.');
+is((stat "$d/last_dictation.txt")[2] & 077, 0, 'last dictation is private to the user');
+is(hook('Correct 5th to 6th.'), 'Hearing on 15th May, reply by 6th May.', 'correct X to Y, whole words');
+is(hook('Delete that.'), '', 'delete that, alone');
+is(hook('Correct 6th to 7th.'), 'Correct 6th to 7th.', 'nothing to correct: typed as spoken');
+done_testing;
