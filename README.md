@@ -31,6 +31,12 @@ To change language, open `Choose Language` in the same folder. To undo everythin
 
 Read the scripts before you run them. They download Handy from its GitHub releases (macOS) or winget (Windows), and the models from Hugging Face. Each model is checked against a fixed SHA-256. Your existing Handy settings are backed up first.
 
+## What has been tested
+
+- **macOS:** the installer and one transcription ran without errors on an M2 MacBook Air with 8 GB of memory, where Handy was already installed.
+- **Speed is a concern on 8 GB Macs.** In that one test a 7-second clip took 36 seconds. The Mac was already short of memory and the test ran at the lowest priority, so normal use may be faster. We have not measured that yet.
+- **Not tested by hand:** the microphone, the shortcut, typing into another app, and Windows.
+
 ## How accurate is it?
 
 **Always proofread, and check every section number, article number, name and date.** In testing, "Section 103" was typed as "Section 13" for one voice.
