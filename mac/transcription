@@ -55,11 +55,12 @@ for my $w (keys %tens) { $num{"$w $ones[$_]"} = $tens{$w}+$_ for 1..9; }
 my $two   = join '|', map { s/ /[ -]/r } sort { length($b) <=> length($a) } keys %num;       # 1 to 99
 my $digit = join '|', @ones[1..9];
 my $big   = join '|', map { s/ /[ -]/r } sort { length($b) <=> length($a) } grep { $num{$_} > 9 } keys %num;
-my $n     = qr/(?:(?:$digit)[ -]hundred(?:[ -](?:and[ -])?(?:$two))?|(?:$digit)[ -](?:$big)|$two|\d{1,3}[A-Z]{0,2})(?![\w-])/i;
+my $n     = qr/(?:(?:$digit)(?:[ -](?:$digit|zero|oh)){2}|(?:$digit)[ -]hundred(?:[ -](?:and[ -])?(?:$two))?|(?:$digit)[ -](?:$big)|$two|\d{1,3}[A-Z]{0,2})(?![\w-])/i;
 sub value {
     my $w = lc $_[0]; $w =~ tr/-/ /; $w =~ s/ and / /;
     return uc $w if $w =~ /^\d/;
     return $num{$w} if exists $num{$w};
+    if ($w =~ /^(?:(?:$digit|zero|oh)(?: |$)){3}$/) { return join '', map { $num{$_} // 0 } split / /, $w; }   # one zero three
     return $num{$1}*100 + ($2 ? $num{$2} : 0) if $w =~ /^(\w+) hundred(?: (.+))?$/;
     return $num{$1}*100 + $num{$2} if $w =~ /^(\w+) (.+)$/;
     return $w;
@@ -67,6 +68,9 @@ sub value {
 sub roman { my ($v)=@_; my $r='';
     for (['L',50],['XL',40],['X',10],['IX',9],['V',5],['IV',4],['I',1]) { while ($v >= $_->[1]) { $r.=$_->[0]; $v-=$_->[1]; } }
     return $r; }
+# "Article to twenty seven" is a mishearing of "two twenty seven".
+my $tens = join '|', keys %tens;
+$t =~ s/\b(Section|Article)\s+to\s+(?=(?:$tens)[ -](?:$digit)\b)/$1 two /g;
 $t =~ s{\border\s+($n|[ivxl]+),?\s+(?=rules?\s+$n)}{
     my $o = $1; my $v = $o =~ /^[ivxl]+$/i ? uc $o : value($o);
     'Order ' . ($v =~ /^\d+$/ && $v >= 1 && $v <= 51 ? roman($v) : $v) . ' ';
