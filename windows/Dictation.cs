@@ -221,6 +221,13 @@ static class Dictation
         // between a press and a hold is 300 ms, too short for many people.
         s["shortcut_activation"] = "hold_or_toggle";
         s["hold_threshold_ms"] = 700;
+        s["extra_recording_buffer_ms"] = 300;   // the last word was cut off when the second press came early
+        // The small model types nothing for silence, so give it everything: Handy's silence
+        // filter threw away 44% of one quiet recording. The large ones can invent words.
+        bool small = v.File == Cohere;
+        s["vad_enabled"] = !small;
+        // On Intel graphics the first sentence took 11 s to prepare. The processor needs about 1 s.
+        s["transcribe_accelerator"] = small ? "cpu" : "auto";
         // Only for models that take the words as hints. For the others Handy swaps in
         // similar-sounding words itself, which turned "after the expiry" into "after the ex parte".
         SetWords(s, v.Words);

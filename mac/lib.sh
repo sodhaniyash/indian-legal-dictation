@@ -93,6 +93,10 @@ function run([store, list, model, language, words]) {
     // between a press and a hold is 300 ms, too short for many people.
     s.shortcut_activation = 'hold_or_toggle';
     s.hold_threshold_ms = 700;
+    s.extra_recording_buffer_ms = 300;  // the last word was cut off when the second press came early
+    // The small model types nothing for silence, so give it everything: Handy's silence
+    // filter threw away 44% of one quiet recording. The large ones can invent words.
+    s.vad_enabled = !model.includes('cohere');
   }
   if (!raw) s.autostart_enabled = true;  // new installs only: respect an existing choice
   $(JSON.stringify(j, null, 2)).writeToFileAtomicallyEncodingError(store, true, $.NSUTF8StringEncoding, null);

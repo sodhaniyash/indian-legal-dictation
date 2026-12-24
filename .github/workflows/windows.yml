@@ -97,6 +97,10 @@ jobs:
             Start-Sleep 8
             $m = (Get-Content "$env:APPDATA\com.pais.handy\settings_store.json" -Raw | ConvertFrom-Json).settings.selected_model; "Handy uses $m"
             if (-not $m -or $m -notlike "*$file*") { exit 1 }
+            $s = (Get-Content "$env:APPDATA\com.pais.handy\settings_store.json" -Raw | ConvertFrom-Json).settings
+            "  shortcut $($s.shortcut_activation) $($s.hold_threshold_ms) ms, buffer $($s.extra_recording_buffer_ms) ms, silence filter $($s.vad_enabled), $($s.transcribe_accelerator)"
+            $small = $file -like 'cohere*'
+            if ($s.vad_enabled -eq $small -or ($s.transcribe_accelerator -eq 'cpu') -ne $small -or $s.hold_threshold_ms -ne 700) { exit 1 }
           }
           # The large model is Handy's own first choice when several are there.
           foreach ($x in ('bn', 'bengali-whisper'), ('en-large', 'Qwen3-ASR-1.7B-Q8_0'), ('ar', 'cohere-transcribe-2.0-nano-Q8_0'), ('en', 'cohere-transcribe-2.0-nano-Q8_0')) { $l = $x[0]; $p = Start-Process "$d\Dictation.exe" '/language', $l -PassThru; $null = $p.Handle; $p.WaitForExit(); "$l exit $($p.ExitCode)"; if ($p.ExitCode) { exit 1 }; Check-Model $x[1] }
