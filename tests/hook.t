@@ -41,6 +41,15 @@ is(hook('Apply under Order 39 Rules 1 and 2.'), 'Apply under Order XXXIX Rules 1
 is(hook('Apply under order vii rule 11.'), 'Apply under Order VII Rule 11.', 'order already roman');
 same('The Court passed an order. Rule 11 was not considered.');
 same('By order 12 persons were removed.');
+is(hook('Apply under Order Thirty Nine, Rules One and Two, is pending.'), 'Apply under Order XXXIX Rules 1 and 2, is pending.', 'order with two spoken rules');
+is(hook('A complaint under section one thirty eight of the Act.'), 'A complaint under Section 138 of the Act.', 'section, spoken');
+is(hook('Under Section four hundred and twenty.'), 'Under Section 420.', 'section, hundred');
+is(hook('Under Section thirty four and Article two twenty-six.'), 'Under Section 34 and Article 226.', 'section and article');
+is(hook('Under Sections 498a and 34.'), 'Under Sections 498A and 34.', 'section with letter');
+same('One of the two witnesses signed after thirty days.');
+same('This section deals with ten persons.');
+same('The articles were seized by three officers.');
+same('Rule 11 was amended.');
 
 hook('Hearing on 15th May, reply by 5th May.');
 is((stat "$d/last_dictation.txt")[2] & 077, 0, 'last dictation is private to the user');

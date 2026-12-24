@@ -41,24 +41,38 @@ if (open(my $fh,'<:encoding(UTF-8)',$fixes)) {
     close $fh;
 }
 
-# "order 8 rule 1", "Order eight, Rule 1" => "Order VIII Rule 1", the way the Code
-# of Civil Procedure is cited. Only acts when an Order number (1 to 51) is
-# followed straight away by "Rule" and a number.
+# Numbers in citations. "Section one thirty eight" => "Section 138", and
+# "Order eight, Rule one" => "Order VIII Rule 1", the way the Code of Civil
+# Procedure is cited. Only acts straight after a citation word, so ordinary
+# numbers ("two witnesses") are left as spoken.
 my @ones = qw(zero one two three four five six seven eight nine ten eleven twelve
               thirteen fourteen fifteen sixteen seventeen eighteen nineteen);
-my %num = map { $ones[$_] => $_ } 1..19;
-my @tens = ([twenty=>20],[thirty=>30],[forty=>40],[fifty=>50]);
-for my $p (@tens) { my ($w,$n)=@$p; $num{$w}=$n; $num{"$w $ones[$_]"}=$n+$_ for 1..9; }
-my $numword = join '|', map { s/ /[ -]/r } sort { length($b) <=> length($a) } keys %num;
-sub roman { my ($n)=@_; my $r='';
-    for (['L',50],['XL',40],['X',10],['IX',9],['V',5],['IV',4],['I',1]) { while ($n >= $_->[1]) { $r.=$_->[0]; $n-=$_->[1]; } }
+my %tens = (twenty=>20, thirty=>30, forty=>40, fifty=>50, sixty=>60, seventy=>70, eighty=>80, ninety=>90);
+my %num = ((map { $ones[$_] => $_ } 1..19), %tens);
+for my $w (keys %tens) { $num{"$w $ones[$_]"} = $tens{$w}+$_ for 1..9; }
+my $two   = join '|', map { s/ /[ -]/r } sort { length($b) <=> length($a) } keys %num;       # 1 to 99
+my $digit = join '|', @ones[1..9];
+my $big   = join '|', map { s/ /[ -]/r } sort { length($b) <=> length($a) } grep { $num{$_} > 9 } keys %num;
+my $n     = qr/(?:(?:$digit)[ -]hundred(?:[ -](?:and[ -])?(?:$two))?|(?:$digit)[ -](?:$big)|$two|\d{1,3}[A-Z]{0,2})(?![\w-])/i;
+sub value {
+    my $w = lc $_[0]; $w =~ tr/-/ /; $w =~ s/ and / /;
+    return uc $w if $w =~ /^\d/;
+    return $num{$w} if exists $num{$w};
+    return $num{$1}*100 + ($2 ? $num{$2} : 0) if $w =~ /^(\w+) hundred(?: (.+))?$/;
+    return $num{$1}*100 + $num{$2} if $w =~ /^(\w+) (.+)$/;
+    return $w;
+}
+sub roman { my ($v)=@_; my $r='';
+    for (['L',50],['XL',40],['X',10],['IX',9],['V',5],['IV',4],['I',1]) { while ($v >= $_->[1]) { $r.=$_->[0]; $v-=$_->[1]; } }
     return $r; }
-sub value { my $w = lc $_[0]; $w =~ tr/-/ /; return $w =~ /^\d+$/ ? $w : $num{$w}; }
-$t =~ s{\border\s+(\d{1,2}|$numword|[ivxl]+),?\s+(rules?)\s+(\d{1,3}|$numword)(?![\w-])}{
-    my ($o,$r,$n) = ($1,$2,$3);
-    my $v = $o =~ /^[ivxl]+$/i ? undef : value($o);
-    my $ord = $o =~ /^[ivxl]+$/i ? uc $o : ($v >= 1 && $v <= 51 ? roman($v) : $o);
-    "Order $ord " . ucfirst(lc $r) . ' ' . value($n);
+$t =~ s{\border\s+($n|[ivxl]+),?\s+(?=rules?\s+$n)}{
+    my $o = $1; my $v = $o =~ /^[ivxl]+$/i ? uc $o : value($o);
+    'Order ' . ($v =~ /^\d+$/ && $v >= 1 && $v <= 51 ? roman($v) : $v) . ' ';
+}gie;
+$t =~ s{\b(sections?|articles?|(?<=[IVXL] )rules?)\s+($n)((?:(?:,|\s+and|\s+or|\s+to|,\s+and)\s+$n)*)}{
+    my ($k,$a,$more) = ($1,$2,$3);
+    $more =~ s/($n)/value($1)/ge;
+    ucfirst(lc $k) . ' ' . value($a) . $more;
 }gie;
 
 my $bare = lc $t; $bare =~ s/[[:punct:]]+//g; $bare =~ s/^\s+|\s+$//g; $bare =~ s/\s+/ /g;
