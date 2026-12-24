@@ -31,7 +31,7 @@ You need Windows 10 or 11, a microphone and about 1 GB of free space. No graphic
 3. **A text window opens and downloads about 600 MB.** When it says Done, the Handy app asks for two permissions. Allow **Microphone** and **Accessibility**.
 4. **Click where you want the text, press Option + Space, speak, then press Option + Space again.**
 
-It works on Apple silicon Macs (M1 or later) and on Intel Macs. To speak another language, open **Choose Language** in the same folder.
+It works on Apple silicon Macs (M1 or later) and on Intel Macs. On Intel Macs use English or Arabic only: in our test Bengali took 2 minutes for a 4 second recording. To speak another language, open **Choose Language** in the same folder.
 
 ## What you can say
 
