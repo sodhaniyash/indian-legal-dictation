@@ -274,7 +274,7 @@ class Window : Form
 
     public Window()
     {
-        Text = "Indian Legal Dictation";
+        Text = "Indian Legal Dictation 0.3";
         Font = new Font("Segoe UI", 11);
         BackColor = Color.White;
         AutoScaleMode = AutoScaleMode.Dpi;
@@ -296,7 +296,7 @@ class Window : Form
         page.Controls.Add(status);
         page.Controls.Add(bar);
         page.Controls.Add(Para("Always check section numbers, names and dates before you file. Your voice stays on this computer.", 10, FontStyle.Regular, grey));
-        var help = new LinkLabel { Text = "Nothing is typed? Click here", AutoSize = true, Margin = new Padding(3, 6, 3, 3) };
+        var help = new LinkLabel { Text = "Nothing is typed, or words are wrong? Click here", AutoSize = true, Margin = new Padding(3, 6, 3, 3) };
         help.LinkClicked += delegate { Help(); };
         page.Controls.Add(help);
         for (int i = 0; i < page.Controls.Count; i++)
@@ -354,8 +354,8 @@ class Window : Form
     void Help()
     {
         Dictation.StartHandy();
-        MessageBox.Show(this, "1. Check that a microphone is plugged in.\n\n2. In the Windows page that opens next, switch on “Let desktop apps access your microphone”.\n\n" +
-            "3. Click where you want the text, press Ctrl + Space, speak, then press Ctrl + Space again. Do not press Esc, because it cancels. The first sentence takes longer than the rest.", "Nothing is typed?");
+        MessageBox.Show(this, "1. Check that a microphone is plugged in. If words come out wrong, set its volume to 100 in Settings, System, Sound, Input.\n\n2. In the Windows page that opens next, switch on “Let desktop apps access your microphone”.\n\n" +
+            "3. Click where you want the text, press Ctrl + Space, speak, then press Ctrl + Space again. Do not press Esc, because it cancels. The first sentence takes longer than the rest.", "Help with dictation");
         try { Process.Start("ms-settings:privacy-microphone"); } catch (Win32Exception) { }
     }
 }
