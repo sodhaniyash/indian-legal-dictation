@@ -41,7 +41,7 @@ done
 chmod +x "$DATA/hooks/transcription"
 
 echo "5/5 Starting Handy..."
-open -a Handy
+open "/Applications/Handy.app"
 echo
 echo "Done. Hold Option+Space, speak, let go: the text types where your cursor is."
 echo "When the Mac asks, allow Microphone and Accessibility for Handy."

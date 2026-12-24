@@ -1,17 +1,20 @@
 #!/usr/bin/perl
 # Run: prove tests/
+# To test the Windows version instead, set HOOK_EXE to the compiled program.
 use strict; use warnings; use utf8;
 use Test::More; use File::Temp 'tempdir'; use File::Copy 'copy'; use FindBin;
 binmode(Test::More->builder->$_, ':encoding(UTF-8)') for qw(output failure_output);
 $ENV{HANDY_HOOK_TEST} = 1;    # no real keystrokes
 my $d = tempdir(CLEANUP => 1);
-copy("$FindBin::Bin/../mac/transcription", "$d/transcription") or die $!;
+my $exe = $ENV{HOOK_EXE};
+copy($exe || "$FindBin::Bin/../mac/transcription", "$d/transcription") or die $!;
+my $run = $exe ? ($ENV{HOOK_RUNNER} // '') . qq{ "$d/transcription"} : qq{perl "$d/transcription"};
 copy("$FindBin::Bin/../legal-fixes.txt", "$d/legal-fixes.txt") or die $!;
 
 sub hook {
     my ($in) = @_;
     open(my $o, '>:encoding(UTF-8)', "$d/in") or die $!; print $o $in; close $o;
-    open(my $p, '-|:encoding(UTF-8)', "perl '$d/transcription' < '$d/in'") or die $!;
+    open(my $p, '-|:encoding(UTF-8)', qq{$run < "$d/in"}) or die $!;
     local $/; my $out = <$p> // ''; close $p; is($?, 0, "exit 0: $in"); return $out;
 }
 sub same { is(hook($_[0]), $_[0], "unchanged: $_[0]") }
@@ -57,7 +60,10 @@ is(hook('Heard. Race judicata applies to the offense.'), 'Heard. Res judicata ap
 is(hook('the honorable Supreme Court held so.'), "The Hon'ble Supreme Court held so.", 'longer fixes win');
 
 hook('Hearing on 15th May, reply by 5th May.');
-is((stat "$d/last_dictation.txt")[2] & 077, 0, 'last dictation is private to the user');
+SKIP: {   # on Windows the user's own AppData folder is already private
+    skip 'file modes', 1 if $exe;
+    is((stat "$d/last_dictation.txt")[2] & 077, 0, 'last dictation is private to the user');
+}
 is(hook('Correct 5th to 6th.'), 'Hearing on 15th May, reply by 6th May.', 'correct X to Y, whole words');
 is(hook('Delete that.'), '', 'delete that, alone');
 is(hook('Correct 6th to 7th.'), 'Correct 6th to 7th.', 'nothing to correct: typed as spoken');

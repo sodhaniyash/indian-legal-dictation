@@ -18,5 +18,5 @@ case "$CHOICE" in
   4) get_main_model;    quit_handy; settings "$MAIN_ID" ar remove ;;
   *) echo "Please type a number from 1 to 4."; exit 1 ;;
 esac
-open -a Handy
+open "/Applications/Handy.app"
 echo "Done. Hold Option+Space and speak."

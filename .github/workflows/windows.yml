@@ -1,0 +1,92 @@
+# Builds the Windows installer, installs it on a clean Windows machine, and has the
+# installed app transcribe a recording. The installer is kept as a build artifact.
+name: windows
+on:
+  workflow_dispatch:
+  push:
+    paths: ['windows/**', 'legal-*.txt', 'tests/**', '.github/workflows/windows.yml']
+permissions:
+  contents: read
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      HANDY: https://github.com/cjpais/Handy/releases/download/v0.10.3/Handy_0.10.3_x64-setup.exe
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile
+        run: |
+          mkdir dist
+          $csc = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          & $csc /nologo /target:winexe /optimize /out:dist\transcription.exe windows\transcription.cs
+          if ($LASTEXITCODE) { exit 1 }
+          & $csc /nologo /target:winexe /optimize /codepage:65001 /win32manifest:windows\Dictation.manifest /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /out:dist\Dictation.exe windows\Dictation.cs
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Test the text rules
+        shell: bash
+        run: |
+          export HOOK_EXE="$PWD/dist/transcription.exe"
+          perl tests/hook.t > hook.log 2>&1 || { grep -v '^ok' hook.log | head -60; exit 1; }
+          tail -1 hook.log
+      - name: Start the hook the way Handy does
+        run: |
+          rustc -o spawn.exe tests\spawn.rs; if ($LASTEXITCODE) { exit 1 }
+          mkdir h | Out-Null; copy dist\transcription.exe h\transcription; copy legal-fixes.txt h
+          .\spawn.exe "$PWD\h\transcription"
+      - name: Build the installer
+        run: |
+          choco upgrade innosetup -y --no-progress | Select-Object -Last 3
+          curl.exe -sfL -o handy.exe $env:HANDY; if ($LASTEXITCODE) { exit 1 }
+          $s = Get-AuthenticodeSignature handy.exe
+          "Handy: $($s.Status) $($s.SignerCertificate.Subject)"
+          if ($s.Status -ne 'Valid') { exit 1 }
+          $sha = (Get-FileHash handy.exe).Hash.ToLower(); $size = (Get-Item handy.exe).Length; "$sha $size"
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DHandySha=$sha" "/DHandySize=$size" windows\installer.iss
+          if ($LASTEXITCODE) { exit 1 }
+          Get-FileHash dist\Indian-Legal-Dictation-Setup.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: dist/Indian-Legal-Dictation-Setup.exe
+      - name: Install
+        run: |
+          $t = Get-Date
+          $p = Start-Process dist\Indian-Legal-Dictation-Setup.exe '/VERYSILENT', '/SUPPRESSMSGBOXES', '/LOG=setup.log' -Wait -PassThru
+          "exit $($p.ExitCode) in $([int]((Get-Date) - $t).TotalSeconds) s"
+          if ($p.ExitCode) { Get-Content setup.log -Tail 40; exit 1 }
+          Get-ChildItem "$env:APPDATA\com.pais.handy" -Recurse -File | Select-Object Length, FullName | Format-Table -Auto
+          Get-Content "$env:APPDATA\com.pais.handy\legal-dictation-error.txt" -ErrorAction SilentlyContinue
+          Start-Sleep 5; Get-Process handy
+      - name: Take a picture of the window
+        run: |
+          Start-Process "$env:LOCALAPPDATA\Programs\Indian Legal Dictation\Dictation.exe"; Start-Sleep 6
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $i = New-Object Drawing.Bitmap $b.Width, $b.Height
+          [Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$PWD\window.png")
+          Stop-Process -Name Dictation, handy -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: window
+          path: window.png
+      - name: Transcribe with the installed app
+        run: |
+          Add-Type -AssemblyName System.Speech
+          $f = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo 16000, Sixteen, Mono
+          $v = New-Object System.Speech.Synthesis.SpeechSynthesizer
+          $v.SetOutputToWaveFile("$PWD\t.wav", $f); $v.Speak('The learned counsel for the petitioner filed the reply before the High Court.'); $v.Dispose()
+          $exe = "$env:LOCALAPPDATA\Handy\handy.exe"
+          $p = Start-Process $exe '--transcribe-file', "$PWD\t.wav", '--json' -Wait -PassThru -NoNewWindow -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+          Get-Content out.txt; Get-Content err.txt -Tail 5
+          if ($p.ExitCode -or -not (Select-String 'learned counsel' out.txt)) { exit 1 }
+      - name: Switch language, then uninstall
+        run: |
+          $d = "$env:LOCALAPPDATA\Programs\Indian Legal Dictation"
+          foreach ($l in 'bn', 'ar', 'en') { $p = Start-Process "$d\Dictation.exe" '/language', $l -Wait -PassThru; "$l exit $($p.ExitCode)"; if ($p.ExitCode) { exit 1 } }
+          Start-Process "$d\unins000.exe" '/VERYSILENT' -Wait; Start-Sleep 3
+          if (Test-Path "$env:APPDATA\com.pais.handy\hooks\transcription") { exit 1 }
+          Get-Content "$env:APPDATA\com.pais.handy\settings_store.json"
