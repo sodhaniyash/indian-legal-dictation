@@ -7,14 +7,14 @@ STORE="$DATA/settings_store.json"
 HF=https://huggingface.co
 
 # English and Arabic: small and fast.
-FAST_ID=cohere-transcribe-2.0-nano
 FAST_FILE=cohere-transcribe-2.0-nano-Q8_0.gguf
+FAST_ID=handy-computer/cohere-transcribe-2.0-nano-gguf/$FAST_FILE
 FAST_URL="$HF/handy-computer/cohere-transcribe-2.0-nano-gguf/resolve/e964315c3683c5c767418452ccce0819f455ac11/$FAST_FILE"
 FAST_SHA=2afb16bce03e75f2c25aefc3dbc0eaba8734a98a6ddb3bba50147d6b6fcbcd89
 
 # Hindi, and English for powerful Macs: four times the size.
-MAIN_ID=Qwen3-ASR-1.7B
 MAIN_FILE=Qwen3-ASR-1.7B-Q8_0.gguf
+MAIN_ID=handy-computer/Qwen3-ASR-1.7B-gguf/$MAIN_FILE
 MAIN_URL="$HF/handy-computer/Qwen3-ASR-1.7B-gguf/resolve/92282af1610a2db19d66f2bef1e260f5deca782d/$MAIN_FILE"
 MAIN_SHA=9a0d81792dfea2d5f278b8a63deb3ea6e02139ce42c2301f32ea19c4f77526b7
 
@@ -89,6 +89,10 @@ function run([store, list, model, language, words]) {
     s.selected_model = model;
     s.selected_language = language;
     s.append_trailing_space = true;
+    // Press, speak, press again; or hold for the whole sentence. Handy's own limit
+    // between a press and a hold is 300 ms, too short for many people.
+    s.shortcut_activation = 'hold_or_toggle';
+    s.hold_threshold_ms = 700;
   }
   if (!raw) s.autostart_enabled = true;  // new installs only: respect an existing choice
   $(JSON.stringify(j, null, 2)).writeToFileAtomicallyEncodingError(store, true, $.NSUTF8StringEncoding, null);

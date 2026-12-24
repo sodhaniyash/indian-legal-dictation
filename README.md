@@ -14,15 +14,15 @@
    Windows may show a blue box saying "Windows protected your PC", because this is a new, free program without a paid certificate. Click **More info**, then **Run anyway**.
    If your browser refuses to download it, choose **Keep** in the downloads list (Ctrl + J), or use the [zip version](../../releases/latest/download/Indian-Legal-Dictation-Setup.zip) and open the file inside.
 2. **Click where you want the text,** in Word or anywhere else.
-3. **Hold Ctrl + Space, speak, and let go.**
+3. **Press Ctrl + Space, speak, then press Ctrl + Space again.** Esc cancels.
 
-![The practice window: Hold Ctrl + Space, speak, let go](docs/window.png)
+![The practice window: press Ctrl + Space, speak, press it again](docs/window.png)
 
 You need Windows 10 or 11, a microphone and about 1 GB of free space. No graphics card is needed. If Windows says **Smart App Control** blocked the file, there is no "Run anyway" button, and we do not have a way round that yet.
 
 ## Mac
 
-Click the green **Code** button above, then **Download ZIP**, and open it. In the `mac` folder, right-click `Install Dictation.command` and choose **Open**. Allow Microphone and Accessibility for Handy when asked. Then hold **Option + Space** and speak.
+Click the green **Code** button above, then **Download ZIP**, and open it. In the `mac` folder, right-click `Install Dictation.command` and choose **Open**. Allow Microphone and Accessibility for Handy when asked. Then press **Option + Space**, speak, and press it again.
 
 ## What you can say
 

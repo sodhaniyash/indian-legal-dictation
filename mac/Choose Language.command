@@ -21,4 +21,4 @@ case "$CHOICE" in
   *) echo "Please type a number from 1 to 5."; exit 1 ;;
 esac
 open "/Applications/Handy.app"
-echo "Done. Hold Option+Space and speak."
+echo "Done. Press Option+Space, speak, then press it again."

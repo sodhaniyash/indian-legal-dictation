@@ -41,13 +41,13 @@ static class Dictation
     const string Qwen = "Qwen3-ASR-1.7B-Q8_0.gguf", Cohere = "cohere-transcribe-2.0-nano-Q8_0.gguf";
     static Voice MakeCohere(string key, string name, string note, string language)
     {
-        return new Voice { Key = key, Name = name, Note = note, Model = "cohere-transcribe-2.0-nano", File = Cohere, Language = language, Size = "530 MB",
+        return new Voice { Key = key, Name = name, Note = note, Model = "handy-computer/cohere-transcribe-2.0-nano-gguf/" + Cohere, File = Cohere, Language = language, Size = "530 MB",
             Url = Hf + "handy-computer/cohere-transcribe-2.0-nano-gguf/resolve/e964315c3683c5c767418452ccce0819f455ac11/" + Cohere,
             Sha = "2afb16bce03e75f2c25aefc3dbc0eaba8734a98a6ddb3bba50147d6b6fcbcd89" };
     }
     static Voice MakeQwen(string key, string name, string note, string language, bool words)
     {
-        return new Voice { Key = key, Name = name, Note = note, Model = "Qwen3-ASR-1.7B", File = Qwen, Language = language, Size = "2.2 GB", Words = words,
+        return new Voice { Key = key, Name = name, Note = note, Model = "handy-computer/Qwen3-ASR-1.7B-gguf/" + Qwen, File = Qwen, Language = language, Size = "2.2 GB", Words = words,
             Url = Hf + "handy-computer/Qwen3-ASR-1.7B-gguf/resolve/92282af1610a2db19d66f2bef1e260f5deca782d/" + Qwen,
             Sha = "9a0d81792dfea2d5f278b8a63deb3ea6e02139ce42c2301f32ea19c4f77526b7" };
     }
@@ -96,7 +96,14 @@ static class Dictation
     }
 
     // --- Models -----------------------------------------------------------
-    public static bool Have(Voice v) { return File.Exists(Path.Combine(Models, v.File)); }
+    public static bool Have(Voice v)
+    {
+        if (File.Exists(Path.Combine(Models, v.File))) return true;
+        // Handy also uses models it downloaded itself, which are in this shared folder.
+        string repo = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), @".cache\huggingface\hub",
+            "models--" + v.Model.Replace("/" + v.File, "").Replace("/", "--"), "snapshots");
+        return Directory.Exists(repo) && Directory.GetDirectories(repo).Any(d => File.Exists(Path.Combine(d, v.File)));
+    }
 
     // Download, check, and only then put the file in place. progress gets 0 to 100.
     public static void Fetch(Voice v, Action<int> progress)
@@ -210,6 +217,10 @@ static class Dictation
         s["selected_language"] = v.Language;
         s["append_trailing_space"] = true;
         s["onboarding_completed"] = true;
+        // Press, speak, press again; or hold for the whole sentence. Handy's own limit
+        // between a press and a hold is 300 ms, too short for many people.
+        s["shortcut_activation"] = "hold_or_toggle";
+        s["hold_threshold_ms"] = 700;
         // Only for models that take the words as hints. For the others Handy swaps in
         // similar-sounding words itself, which turned "after the expiry" into "after the ex parte".
         SetWords(s, v.Words);
@@ -235,9 +246,7 @@ static class Dictation
         {
             var s = Settings(Load()); object m, l;
             s.TryGetValue("selected_model", out m); s.TryGetValue("selected_language", out l);
-            // Handy may rewrite the short model name as "owner/repository/file".
-            string model = "" + m;
-            return Voices.FirstOrDefault(v => (model == v.Model || model.EndsWith("/" + v.File, StringComparison.Ordinal)) && v.Language == l as string);
+            return Voices.FirstOrDefault(v => v.Model == m as string && v.Language == l as string);
         }
         catch (ArgumentException) { return null; }
     }
@@ -269,8 +278,8 @@ class Window : Form
 
         Color dark = Color.FromArgb(30, 30, 30), grey = Color.FromArgb(90, 90, 90);
         var page = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(24, 18, 24, 14), ColumnCount = 1 };
-        page.Controls.Add(Para("Hold  Ctrl + Space.  Speak.  Let go.", 20, FontStyle.Bold, dark));
-        page.Controls.Add(Para("Your words are typed wherever the cursor is: Word, Gmail, WhatsApp, anywhere. You can close this window and dictation keeps working.", 11, FontStyle.Regular, grey));
+        page.Controls.Add(Para("Press  Ctrl + Space.  Speak.  Press it again.", 20, FontStyle.Bold, dark));
+        page.Controls.Add(Para("Your words are typed after the second press, wherever the cursor is: Word, Gmail, WhatsApp, anywhere. Esc cancels. You can close this window and dictation keeps working.", 11, FontStyle.Regular, grey));
         page.Controls.Add(Para("Practise here", 12, FontStyle.Bold, dark));
         page.Controls.Add(practice);
         page.Controls.Add(Para("You can also say", 12, FontStyle.Bold, dark));
@@ -298,6 +307,13 @@ class Window : Form
             Say(on ? "Dictation is on." : "Dictation is not installed. Please run the installer again.", on);
             ready = true;
         };
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        if (bar.Visible && e.CloseReason == CloseReason.UserClosing && MessageBox.Show(this, "The download has not finished. Stop it and close?",
+                "Download", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) e.Cancel = true;
+        base.OnFormClosing(e);
     }
 
     void Say(string s, bool good) { status.Text = s; status.ForeColor = good ? Color.FromArgb(0, 100, 60) : Color.FromArgb(170, 30, 30); }
@@ -332,7 +348,7 @@ class Window : Form
     {
         Dictation.StartHandy();
         MessageBox.Show(this, "1. Check that a microphone is plugged in.\n\n2. In the Windows page that opens next, switch on “Let desktop apps access your microphone”.\n\n" +
-            "3. Click where you want the text, hold Ctrl + Space for the whole sentence, then let go. The first sentence takes longer than the rest.", "Nothing is typed?");
+            "3. Click where you want the text, press Ctrl + Space, speak, then press Ctrl + Space again. Do not press Esc, because it cancels. The first sentence takes longer than the rest.", "Nothing is typed?");
         try { Process.Start("ms-settings:privacy-microphone"); } catch (Win32Exception) { }
     }
 }

@@ -36,8 +36,8 @@ UninstallDisplayIcon={app}\Dictation.exe
 WelcomeLabel1=Dictation for Indian lawyers
 WelcomeLabel2=You speak, and your words are typed in Word, email or any other program.%n%nThis is free. It downloads about 600 MB once, so please stay connected to the internet. After that it works without internet, and your voice stays on this computer.%n%nClick Next to begin.
 FinishedHeadingLabel=Dictation is ready
-FinishedLabelNoIcons=Hold Ctrl + Space, speak, then let go.%n%nClick Finish to practise.
-FinishedLabel=Hold Ctrl + Space, speak, then let go.%n%nClick Finish to practise.
+FinishedLabelNoIcons=Press Ctrl + Space, speak, then press it again.%n%nClick Finish to practise.
+FinishedLabel=Press Ctrl + Space, speak, then press it again.%n%nClick Finish to practise.
 
 [Files]
 Source: "..\dist\Dictation.exe"; DestDir: "{app}"; Flags: ignoreversion
