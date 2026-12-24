@@ -4,7 +4,7 @@
 # Speech is transcribed on this Mac.
 set -euo pipefail
 . "$(cd "$(dirname "$0")" && pwd)/lib.sh"
-MINVER=0.10.0
+MINVER=0.10.1
 
 echo "1/5 Installing Handy..."
 if [ ! -d /Applications/Handy.app ]; then

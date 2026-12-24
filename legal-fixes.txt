@@ -89,3 +89,5 @@ defenses => defences
 favor => favour
 favorable => favourable
 honorable => honourable
+Audi alterum partem => audi alteram partem
+Bharatiya Saksha Adhiniyam => Bharatiya Sakshya Adhiniyam
