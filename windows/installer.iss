@@ -24,6 +24,7 @@ DisableDirPage=yes
 DisableProgramGroupPage=yes
 DisableReadyPage=yes
 WizardStyle=modern
+SetupIconFile=icon.ico
 OutputBaseFilename=Indian-Legal-Dictation-Setup
 OutputDir=..\dist
 Compression=lzma2

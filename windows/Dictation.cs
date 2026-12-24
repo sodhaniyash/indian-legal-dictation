@@ -235,7 +235,9 @@ static class Dictation
         {
             var s = Settings(Load()); object m, l;
             s.TryGetValue("selected_model", out m); s.TryGetValue("selected_language", out l);
-            return Voices.FirstOrDefault(v => v.Model == m as string && v.Language == l as string);
+            // Handy may rewrite the short model name as "owner/repository/file".
+            string model = "" + m;
+            return Voices.FirstOrDefault(v => (model == v.Model || model.EndsWith("/" + v.File, StringComparison.Ordinal)) && v.Language == l as string);
         }
         catch (ArgumentException) { return null; }
     }
@@ -245,7 +247,7 @@ class Window : Form
 {
     readonly Label status = new Label { AutoSize = false, Height = 26, Dock = DockStyle.Fill, ForeColor = Color.FromArgb(0, 100, 60) };
     readonly ProgressBar bar = new ProgressBar { Dock = DockStyle.Fill, Visible = false };
-    readonly ComboBox voices = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 460, Font = new Font("Segoe UI", 12) };
+    readonly ComboBox voices = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 460, Font = new Font("Segoe UI", 12), Margin = new Padding(3, 3, 3, 8) };
     readonly TextBox practice = new TextBox { Multiline = true, Dock = DockStyle.Fill, Font = new Font("Segoe UI", 13), ScrollBars = ScrollBars.Vertical, AcceptsReturn = true };
     bool ready;
 
