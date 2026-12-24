@@ -31,7 +31,7 @@ You need Windows 10 or 11, a microphone and about 1 GB of free space. No graphic
 3. **A text window opens and downloads about 600 MB.** When it says Done, the Handy app asks for two permissions. Allow **Microphone** and **Accessibility**.
 4. **Click where you want the text, press Option + Space, speak, then press Option + Space again.**
 
-It is made for Apple silicon Macs (M1 or later). It should also install on Intel Macs, but we have not tested that. To speak another language, open **Choose Language** in the same folder.
+It works on Apple silicon Macs (M1 or later) and on Intel Macs. To speak another language, open **Choose Language** in the same folder.
 
 ## What you can say
 
@@ -58,7 +58,7 @@ This project sets up [Handy](https://github.com/cjpais/Handy), a free dictation 
 ## What has been tested
 
 - **Windows, automatically:** on a clean Windows machine, and on one with an older Handy open, the installer ran, transcribed a recording, switched languages and uninstalled. A 4.5 second recording took about 0.6 seconds without a graphics card. An older office computer will be slower.
-- **Mac, automatically:** on a clean Mac, version 0.3 installed, switched languages, transcribed recordings and uninstalled. A 4 second recording took 1 to 2 seconds.
+- **Mac, automatically:** on clean Apple silicon and Intel Macs, version 0.3 installed, switched languages, transcribed recordings and uninstalled. A 4 second recording took 1 to 2 seconds.
 - **Mac, by hand:** version 0.2 installed and transcribed on an M2 MacBook Air with 8 GB of memory, but took 36 seconds for a 7 second recording. Version 0.3 uses a much smaller model for that reason. Its speed on that Mac has not been measured.
 - **Windows, by hand:** one person used an earlier build of 0.3 on a 2018 laptop (Intel i5). The shortcut, microphone and typing worked. Sentences of 7 to 12 seconds took 2 to 7 seconds to appear. With the microphone volume at 73 one short sentence came out completely wrong. At 100 the results were much better. This is one person's impression, not a measurement.
 - **Not tested by hand yet:** the final 0.3 build, which also keeps quiet speech that the earlier one dropped.
@@ -73,6 +73,8 @@ Word error rate is the share of words that were wrong. Lower is better. English 
 | 44 legal sentences, 4 computer voices | 2.3%, 91% (flattering, see below) | 2.2%, 86% |
 | The same 44, spoken faster, slower, higher and lower | 1.0%, 94% (flattering) | 4.5%, 88% |
 | 60 clips of 3 real Indian speakers chatting, not legal | 6.0% | 9.1% |
+| 55 clips of 2 more real Indian speakers, talking fast and over each other | 13.5% | 15.7% |
+| 24 everyday Indian English phrases ("do the needful", "five lakh"), 4 computer voices | 1.9% | not measured |
 
 How to read this:
 
