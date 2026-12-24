@@ -14,8 +14,6 @@ jobs:
     defaults:
       run:
         shell: pwsh
-    env:
-      HANDY: https://github.com/cjpais/Handy/releases/download/v0.10.3/Handy_0.10.3_x64-setup.exe
     steps:
       - uses: actions/checkout@v4
       - name: Compile
@@ -40,12 +38,7 @@ jobs:
       - name: Build the installer
         run: |
           choco upgrade innosetup -y --no-progress | Select-Object -Last 3
-          curl.exe -sfL -o handy.exe $env:HANDY; if ($LASTEXITCODE) { exit 1 }
-          $s = Get-AuthenticodeSignature handy.exe
-          "Handy: $($s.Status) $($s.SignerCertificate.Subject)"
-          if ($s.Status -ne 'Valid') { exit 1 }
-          $sha = (Get-FileHash handy.exe).Hash.ToLower(); $size = (Get-Item handy.exe).Length; "$sha $size"
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DHandySha=$sha" "/DHandySize=$size" windows\installer.iss
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q windows\installer.iss
           if ($LASTEXITCODE) { exit 1 }
           Get-FileHash dist\Indian-Legal-Dictation-Setup.exe
       - uses: actions/upload-artifact@v4

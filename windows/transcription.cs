@@ -35,6 +35,7 @@ static class Hook
     { return Regex.Replace(s, pattern, with, o); }
     static string Sub(string s, string pattern, MatchEvaluator with, RegexOptions o = RegexOptions.CultureInvariant)
     { return Regex.Replace(s, pattern, with, o); }
+    static bool Same(string a, string b) { return string.Equals(a, b, StringComparison.OrdinalIgnoreCase); }
     static string Cap(string s) { return s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s.Substring(1); }
 
     // --- The last dictation, kept so that "correct X to Y" has something to work on.
@@ -64,10 +65,13 @@ static class Hook
             if (at < 0) continue;
             string from = line.Substring(0, at).Trim(), to = line.Substring(at + 2).Trim();
             if (from.Length == 0) continue;
-            string find = Regex.Escape(from) + @"(?![\w'-])";
+            // "*" stands for any letters within one word.
+            string find = "(" + string.Join(@"[\w'-]*", from.Split('*').Select(Regex.Escape)) + @")(?![\w'-])";
+            // A pattern with "*" can also match the correct phrase: leave that as it is.
+            bool any = from.Contains("*");
             // Keep the capital letter if the phrase starts a sentence.
-            t = Sub(t, @"(^|[.!?]\s+)" + find, m => m.Groups[1].Value + Cap(to), I);
-            t = Sub(t, @"(?<![\w'-])" + find, m => to, I);
+            t = Sub(t, @"(^|[.!?]\s+)" + find, m => m.Groups[1].Value + (Same(m.Groups[2].Value, to) ? m.Groups[2].Value : Cap(to)), I);
+            t = Sub(t, @"(?<![\w'-])" + find, m => any && Same(m.Value, to) ? m.Value : to, I);
         }
         return t;
     }

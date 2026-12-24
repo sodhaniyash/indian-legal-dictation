@@ -1,8 +1,10 @@
 ; Builds Indian-Legal-Dictation-Setup.exe with Inno Setup 6.5 or later:
-;   ISCC /DHandySha=<sha256> windows\installer.iss
+;   ISCC windows\installer.iss
 ; Installs for the current user only, so no administrator password is needed.
 #define HandyVersion "0.10.3"
 #define HandyFile "Handy_" + HandyVersion + "_x64-setup.exe"
+#define HandySha "aefe94ed92b2caa89813827fbc08e230b2809edda9c381a0f7e576353d7d437a"
+#define HandySize 17215632
 #define ModelFile "cohere-transcribe-2.0-nano-Q8_0.gguf"
 #define ModelSha "2afb16bce03e75f2c25aefc3dbc0eaba8734a98a6ddb3bba50147d6b6fcbcd89"
 
@@ -47,7 +49,7 @@ Source: "https://github.com/cjpais/Handy/releases/download/v{#HandyVersion}/{#Ha
   Hash: "{#HandySha}"; ExternalSize: {#HandySize}; Flags: external download ignoreversion deleteafterinstall; Check: NeedHandy
 Source: "https://huggingface.co/handy-computer/cohere-transcribe-2.0-nano-gguf/resolve/e964315c3683c5c767418452ccce0819f455ac11/{#ModelFile}"; DestName: "{#ModelFile}"; \
   DestDir: "{userappdata}\com.pais.handy\models"; Hash: "{#ModelSha}"; ExternalSize: 527797280; \
-  Flags: external download onlyifdoesntexist uninsneveruninstall
+  Flags: external download ignoreversion uninsneveruninstall; Check: NeedModel
 
 [Icons]
 Name: "{autoprograms}\Indian Legal Dictation"; Filename: "{app}\Dictation.exe"
@@ -86,4 +88,9 @@ begin
     Checked := True;
   end;
   Result := Need;
+end;
+
+function NeedModel: Boolean;
+begin
+  Result := not FileExists(ExpandConstant('{userappdata}\com.pais.handy\models\{#ModelFile}'));
 end;

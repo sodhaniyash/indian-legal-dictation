@@ -56,6 +56,9 @@ same('Rule 11 was amended.');
 is(hook('Charged under Section one zero three of the Act.'), 'Charged under Section 103 of the Act.', 'section, digit by digit');
 is(hook('Under Article to twenty seven of the Constitution.'), 'Under Article 227 of the Constitution.', 'two misheard as to');
 same('We refer the section to ten experts.');
+is(hook('Under the Bharatiya Niyaya Sanhita, the Taisildar.'), 'Under the Bharatiya Nyaya Sanhita, the Tehsildar.', 'fix with a wildcard');
+same('The Audi Alto was seized after the expiry of thirty days.');
+same('The road surface was damaged and the mason claimed his wages.');
 is(hook('Heard. Race judicata applies to the offense.'), 'Heard. Res judicata applies to the offence.', 'fix keeps the sentence capital');
 is(hook('the honorable Supreme Court held so.'), "The Hon'ble Supreme Court held so.", 'longer fixes win');
 
