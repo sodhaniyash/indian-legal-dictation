@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Score transcripts against the benchmark sentences.
 
-usage: score.py SET transcripts.jsonl [...]     (SET is dev, heldout or final)
+usage: score.py SET transcripts.jsonl [...]     (SET is dev, heldout, final or final2)
 
 Each transcript line is {"f": "SET_NN_VOICE.mp3", "h": "text"}, where NN is the
 sentence number starting at 00. Prints word error rate and the share of
-[bracketed] legal terms that came out right, before and after the macOS rules.
+[bracketed] legal terms that came out right, before and after the rules.
 """
 import collections, json, os, re, shutil, subprocess, sys, tempfile
 import jiwer

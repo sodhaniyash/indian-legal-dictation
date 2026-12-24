@@ -1,90 +1,99 @@
 # Indian Legal Dictation
 
-Offline dictation for people who write Indian legal documents. It sets up [Handy](https://github.com/cjpais/Handy), a free dictation app, with a suitable speech model, a legal word list, and rules that write citations the way Indian courts do.
+**Speak, and your words are typed in Word, email or any other program.** Free, works without internet once installed, and made for people who write Indian legal documents.
 
 > You say: "the learned counsel relies on section one thirty eight and order seven rule eleven"
 >
 > It types: The learned counsel relies on Section 138 and Order VII Rule 11
 
-**Status: early, version 0.2.** There are no known users yet. Please [report what breaks](../../issues).
+## Windows: three steps
 
-## What you get
+### [⬇ Download for Windows](../../releases/latest/download/Indian-Legal-Dictation-Setup.exe)
 
-- **A speech model chosen by testing.** Qwen3-ASR 1.7B for English, Hindi and Arabic, and a specialist Whisper model for Bengali.
-- **38 Indian legal terms** given to the model as hints: vakalatnama, res judicata, Bharatiya Nyaya Sanhita and so on. They were chosen because speech models get them wrong.
-- **Citations and common mishearings fixed (macOS only).** "Order eight, Rule one" becomes "Order VIII Rule 1", and "race judicata" becomes "res judicata". You can edit the list in `legal-fixes.txt`.
-- **Spoken commands (macOS only).** "New paragraph", "full stop", "open bracket", "scratch that", "correct X to Y".
-- **A language switcher** for English, Hindi, Bengali and Arabic.
+1. **Open the file you downloaded** and click Next. It downloads about 600 MB once. No administrator password is needed.
+   Windows may show a blue box saying "Windows protected your PC", because this is a new, free program without a paid certificate. Click **More info**, then **Run anyway**.
+2. **Click where you want the text,** in Word or anywhere else.
+3. **Hold Ctrl + Space, speak, and let go.**
 
-Windows gets the models, the word list and the language switcher. It does not get the fixes or the spoken commands, because Handy has no text hook on Windows.
+![The practice window: Hold Ctrl + Space, speak, let go](docs/window.png)
 
-This project is not affiliated with Handy or its author.
+You need Windows 10 or 11, a microphone and about 1 GB of free space. No graphics card is needed. If Windows says **Smart App Control** blocked the file, there is no "Run anyway" button, and we do not have a way round that yet.
 
-## Install
+## Mac
 
-You need about 3 GB of free disk space, or 4 GB with Bengali. 8 GB of memory is the least we would try.
+Click the green **Code** button above, then **Download ZIP**, and open it. In the `mac` folder, right-click `Install Dictation.command` and choose **Open**. Allow Microphone and Accessibility for Handy when asked. Then hold **Option + Space** and speak.
 
-- **macOS:** download this repository, right-click `mac/Install Dictation.command`, and choose Open. Allow Microphone and Accessibility for Handy when asked. Hold Option+Space and speak.
-- **Windows:** download this repository and double-click `windows/Install Dictation.bat`. Hold Ctrl+Space and speak.
+## What you can say
 
-To change language, open `Choose Language` in the same folder. To undo everything this project added, open `Uninstall Dictation`.
+| Say | What happens |
+|---|---|
+| "new paragraph", "new line" | starts a new paragraph or line |
+| "full stop", "comma", "question mark" | types the mark |
+| "open bracket", "close bracket" | types ( and ) |
+| "scratch that" | removes the last sentence |
+| "correct plaintiff to petitioner" | said on its own, fixes a word in your last dictation |
 
-Read the scripts before you run them. They download Handy from its GitHub releases (macOS) or winget (Windows), and the models from Hugging Face. Each model is checked against a fixed SHA-256. Your existing Handy settings are backed up first.
+To speak Hindi, Bengali or Arabic, open **Indian Legal Dictation** from the Start menu and choose the language. On a Mac, open `Choose Language.command`.
+
+**Always check section numbers, article numbers, names and dates before you file.** In testing, "Section 103" was once typed as "Section 13".
+
+---
+
+# Details
+
+**Status: early, version 0.3.** There are no known users yet. Please [report what breaks](../../issues).
+
+This project sets up [Handy](https://github.com/cjpais/Handy), a free dictation app, with a speech model chosen by testing, and adds rules that fix misheard legal words and write citations the way Indian courts do. It is not affiliated with Handy or its author.
 
 ## What has been tested
 
-- **macOS:** the installer and one transcription ran without errors on an M2 MacBook Air with 8 GB of memory, where Handy was already installed.
-- **Speed is a concern on 8 GB Macs.** In that one test a 7-second clip took 36 seconds. The Mac was already short of memory and the test ran at the lowest priority, so normal use may be faster. We have not measured that yet.
-- **Not tested by hand:** the microphone, the shortcut, typing into another app, and Windows.
+- **Windows, automatically:** on a clean Windows machine, and on one with an older Handy open, the installer ran, transcribed a recording, switched languages and uninstalled. A 4.5 second recording took about 0.6 seconds without a graphics card. An older office computer will be slower.
+- **Mac, by hand:** version 0.2 installed and transcribed on an M2 MacBook Air with 8 GB of memory, but took 36 seconds for a 7 second recording. Version 0.3 uses a much smaller model for that reason. Its speed on that Mac has not been measured.
+- **Not tested by hand yet:** the microphone, the shortcut and typing into Word.
 
 ## How accurate is it?
 
-**Always proofread, and check every section number, article number, name and date.** In testing, "Section 103" was typed as "Section 13" for one voice.
+Word error rate is the share of words that were wrong. Lower is better. English uses Cohere Transcribe 2 Nano, a small model that runs on ordinary computers. "English, more accurate" uses Qwen3-ASR 1.7B, which is four times the size and much slower.
 
-Word error rate is the share of words that were wrong. Lower is better.
-
-### English
-
-| Test | Word error rate | Legal terms exactly right |
+| Test | Small model (default) | Large model |
 |---|---|---|
-| 30 new legal sentences, 4 computer voices | 3.4% (5.6% without the macOS rules) | 81% (71%) |
-| 44 legal sentences, 4 computer voices | 2.2% (3.7%) | 86% (77%) |
-| The same 44 at four mixes of speed and pitch | 4.5% overall. Three mixes were 1.1% to 1.8%; one was 14.1% because of a single failed clip (see below) | 88% |
-| 60 clips of 3 real Indian speakers chatting, not legal | 9.1% | not applicable |
-
-On the same 60 real-speaker clips, Whisper large-v3-turbo got 11.0% of words wrong. On a separate set of 70 legal sentences used for tuning, Whisper large-v3-turbo with no help got only 59% of legal terms right.
+| 30 new legal sentences, 4 computer voices | 4.1% wrong, 80% of legal terms exactly right | 3.1%, 86% |
+| 44 legal sentences, 4 computer voices | 2.3%, 91% (flattering, see below) | 2.2%, 86% |
+| The same 44, spoken faster, slower, higher and lower | 1.0%, 94% (flattering) | 4.5%, 88% |
+| 60 clips of 3 real Indian speakers chatting, not legal | 6.0% | 9.1% |
 
 How to read this:
 
-- The legal sentences were read by computer voices. **Nobody has yet measured this with lawyers dictating real work**, and results will probably be worse.
-- The 44 and 30 sentence sets were scored before their mistakes were used to improve the rules. The 30 sentence set was run twice: the first run showed that citation numbers in the word list were turning "Article 227" into "Article 226", so those were removed. The first run scored 3.6% and 79%.
-- One of 176 speed and pitch recordings made the model repeat the word list instead of the speech. Handy 0.10.1 and later detects this and types nothing, so you would need to say it again.
+- The legal sentences were read by computer voices, some with Hindi, Bengali, Tamil or Marathi accents. **Nobody has yet measured this with lawyers dictating real work.**
+- **The first row is the fairest one.** Those sentences were not used to improve the rules. The 44 sentences were, for the small model, so its scores there look better than they should.
+- The legal scores include the rules that fix misheard words. Without them, the first row is 9.6% and 41% for the small model, and 6.2% and 68% for the large one.
+- On the same 60 real-speaker clips, Whisper large-v3-turbo got 11.0% of words wrong.
 
 ### Other languages
 
-Each was tested on 40 recordings of people reading general sentences, from the FLEURS dataset. None were legal.
+Each was tested on 40 recordings of people reading general sentences, from the FLEURS dataset. None were legal, and the legal fixes are for English only.
 
-| Language | Model | Word error rate |
+| Language | Model | Words wrong |
 |---|---|---|
-| Hindi | Qwen3-ASR 1.7B | 15.7% |
+| Arabic | Cohere Transcribe 2 Nano | 13.7% |
 | Bengali | BengaliAI Whisper medium | 14.6% |
-| Arabic | Qwen3-ASR 1.7B | 15.7% |
-| Urdu | Whisper large-v3-turbo | 23.2%, so it is not offered in the switcher |
+| Hindi | Qwen3-ASR 1.7B | 15.7% |
+| Urdu | Whisper large-v3-turbo | 23.2%, so it is not offered |
 
 - **Bengali** comes without punctuation.
-- **Mixed Hindi and English** works in part. English words are typed in Hindi script ("print" becomes "प्रिंट"), and some phrases are dropped. We do not have a fair score for it.
-- The legal word list and citation rules are for English only.
+- **Mixed Hindi and English** works in part. English words are typed in Hindi script ("print" becomes "प्रिंट"), and some phrases are dropped.
+- **Hindi and "English, more accurate"** need a 2.2 GB download and a computer with at least 8 GB of memory. Bengali needs 830 MB.
 
 The sentences and scoring script are in [`benchmark/`](benchmark).
 
 ## Limits
 
-- Punctuation words are always treated as commands on macOS. If you say "comma" as an ordinary word, you get a comma.
+- Punctuation words are always treated as commands. If you say "comma" as an ordinary word, you get a comma.
 - A legal document can be wrong in ways a spelling list cannot catch.
 
 ## Privacy
 
-Speech is transcribed on your computer. Handy keeps its own history, which you can turn off in its settings. It also has an optional AI post-processing feature that can use online services if you switch it on. On macOS this project saves your most recent dictation as plain text, readable only by your user account, in `hooks/last_dictation.txt`. "Correct X to Y" needs it.
+Speech is transcribed on your computer. Handy keeps its own history, which you can turn off in its settings. It also has an optional AI post-processing feature that can use online services if you switch it on. This project saves your most recent dictation as plain text, in the `hooks` folder of Handy's settings. "Correct X to Y" needs it.
 
 ## Contributing
 
@@ -93,10 +102,11 @@ The most useful contributions are misheard legal terms: what you said, what was 
 ## Credits
 
 - [Handy](https://github.com/cjpais/Handy) by CJ Pais, MIT.
+- [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs) by Cohere Labs, Apache 2.0, converted by the Handy project.
 - [Qwen3-ASR](https://huggingface.co/handy-computer/Qwen3-ASR-1.7B-gguf) by the Qwen team, Apache 2.0, converted by the Handy project.
 - [BengaliAI Whisper medium](https://huggingface.co/bengaliAI/tugstugi_bengaliai-asr_whisper-medium) by Erdene-Ochir Tuguldur, Apache 2.0, [converted by Omnixima](https://huggingface.co/omnixima/bengaliai-whisper-medium-gguf). The setup changes one byte of its header after download so that Handy does not drop the first word.
 - Test recordings: FLEURS (Google, CC BY 4.0) and EdAcc (University of Edinburgh). They are not included here.
 
-None of the models or apps are bundled. Parts of this project were written with AI assistance (Claude).
+None of the models or apps are bundled. The installer downloads them from GitHub and Hugging Face and checks each against a fixed SHA-256. Parts of this project were written with AI assistance (Claude).
 
 [MIT licence](LICENSE).

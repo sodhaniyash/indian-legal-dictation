@@ -1,6 +1,13 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.3.0 (unreleased)
+- Windows: one installer to double-click, a small window to practise in and choose the language, and an uninstaller.
+- Windows now gets the legal fixes, citations and voice commands.
+- Much smaller and faster model for English and Arabic (528 MB instead of 2.2 GB). The large one is still offered.
+- Many more fixes for misheard legal terms.
+- Handy older than 0.10.3 is updated.
+
+## 0.2.0
 - New speech model for English, Hindi and Arabic, and a Bengali model.
 - Language switcher and uninstaller.
 - Spoken section, article, order and rule numbers are written as citations.
