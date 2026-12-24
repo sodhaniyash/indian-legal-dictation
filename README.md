@@ -102,7 +102,7 @@ The most useful contributions are misheard legal terms: what you said, what was 
 ## Credits
 
 - [Handy](https://github.com/cjpais/Handy) by CJ Pais, MIT.
-- [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs) by Cohere Labs, Apache 2.0, converted by the Handy project.
+- [Cohere Transcribe 2 Nano](https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano) by Cohere Labs, Apache 2.0, converted by the Handy project.
 - [Qwen3-ASR](https://huggingface.co/handy-computer/Qwen3-ASR-1.7B-gguf) by the Qwen team, Apache 2.0, converted by the Handy project.
 - [BengaliAI Whisper medium](https://huggingface.co/bengaliAI/tugstugi_bengaliai-asr_whisper-medium) by Erdene-Ochir Tuguldur, Apache 2.0, [converted by Omnixima](https://huggingface.co/omnixima/bengaliai-whisper-medium-gguf). The setup changes one byte of its header after download so that Handy does not drop the first word.
 - Test recordings: FLEURS (Google, CC BY 4.0) and EdAcc (University of Edinburgh). They are not included here.
