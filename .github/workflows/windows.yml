@@ -9,6 +9,10 @@ permissions:
   contents: read
 jobs:
   installer:
+    strategy:
+      fail-fast: false
+      matrix:
+        start: [clean, older-handy]   # older-handy: an old version is installed and open
     runs-on: windows-latest
     timeout-minutes: 40
     defaults:
@@ -43,8 +47,15 @@ jobs:
           Get-FileHash dist\Indian-Legal-Dictation-Setup.exe
       - uses: actions/upload-artifact@v4
         with:
-          name: installer
+          name: installer-${{ matrix.start }}
           path: dist/Indian-Legal-Dictation-Setup.exe
+      - name: Install an older Handy and leave it open
+        if: matrix.start == 'older-handy'
+        run: |
+          curl.exe -sfL -o old.exe https://github.com/cjpais/Handy/releases/download/v0.10.0/Handy_0.10.0_x64-setup.exe; if ($LASTEXITCODE) { exit 1 }
+          $p = Start-Process .\old.exe '/S' -PassThru; $null = $p.Handle; $p.WaitForExit()
+          Start-Process "$env:LOCALAPPDATA\Handy\handy.exe"; Start-Sleep 8
+          (Get-Item "$env:LOCALAPPDATA\Handy\handy.exe").VersionInfo.FileVersion; Get-Process handy
       - name: Install
         run: |
           $t = Get-Date
@@ -55,6 +66,8 @@ jobs:
           Get-ChildItem "$env:APPDATA\com.pais.handy" -Recurse -File | Select-Object Length, FullName | Format-Table -Auto
           Get-Content "$env:APPDATA\com.pais.handy\legal-dictation-error.txt" -ErrorAction SilentlyContinue
           Start-Sleep 5; Get-Process handy
+          $v = (Get-Item "$env:LOCALAPPDATA\Handy\handy.exe").VersionInfo.FileVersion; $v
+          if ([version]$v -lt [version]'0.10.3') { exit 1 }
       - name: Take a picture of the window
         run: |
           Start-Process "$env:LOCALAPPDATA\Programs\Indian Legal Dictation\Dictation.exe"; Start-Sleep 6
@@ -65,7 +78,7 @@ jobs:
           Stop-Process -Name Dictation, handy -Force
       - uses: actions/upload-artifact@v4
         with:
-          name: window
+          name: window-${{ matrix.start }}
           path: window.png
       - name: Transcribe with the installed app
         run: |
