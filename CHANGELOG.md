@@ -6,6 +6,7 @@
 - Much smaller and faster model for English and Arabic (528 MB instead of 2.2 GB). The large one is still offered.
 - Many more fixes for misheard legal terms.
 - Handy older than 0.10.3 is updated.
+- Mac: one small download, and Handy no longer asks its own setup questions first.
 - Press the shortcut, speak, and press it again. Holding it still works.
 - Quiet speech and the last word are no longer cut off, and the first sentence no longer waits for the graphics chip on Windows.
 

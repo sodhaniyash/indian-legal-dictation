@@ -10,9 +10,14 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - run: '"mac/Install Dictation.command" < /dev/null'
-      - run: '"mac/Choose Language.command" 3'
-      - run: '"mac/Choose Language.command" 1'
+      - name: Build and open the Mac download
+        run: |
+          mac/make-zip.sh "$PWD/mac.zip"
+          unzip -q mac.zip -d "$HOME/Downloads"
+          mv "$HOME/Downloads/Indian Legal Dictation for Mac" "$RUNNER_TEMP/dictation"
+      - run: '"$RUNNER_TEMP/dictation/Install Dictation.command" < /dev/null'
+      - run: '"$RUNNER_TEMP/dictation/Choose Language.command" 3'
+      - run: '"$RUNNER_TEMP/dictation/Choose Language.command" 1'
       - name: Transcribe with the installed app
         run: |
           osascript -e 'quit app "Handy"' || true
@@ -28,4 +33,4 @@ jobs:
           HANDY_HOOK_TEST=1 "$HOME/Library/Application Support/com.pais.handy/hooks/transcription" < out.txt | tee typed.txt
           grep -i "learned counsel filed the vakalatnama under Section 138" typed.txt
           "$H" --transcribe-file t.wav --model bengali-whisper-medium-handy
-      - run: '"mac/Uninstall Dictation.command" < /dev/null'
+      - run: '"$RUNNER_TEMP/dictation/Uninstall Dictation.command" < /dev/null'

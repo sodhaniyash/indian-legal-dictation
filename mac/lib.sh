@@ -24,6 +24,9 @@ BN_URL="$HF/omnixima/bengaliai-whisper-medium-gguf/resolve/a14de0c3232eafdbea118
 BN_SHA=7b84d080495a6f8821ec284867844b5292afd12eee4e4113a9dc63e877e35918
 BN_SHA_PATCHED=1412906e29f23bd490dbeefe0e3e2030ceb02f9260b132a1f426b1cf5c49253a
 
+# These two lists sit beside this file in the Mac download, and one folder up in the repository.
+ours() { if [ -f "$HERE/$1" ]; then echo "$HERE/$1"; else echo "$HERE/../$1"; fi; }
+
 sha() { shasum -a 256 "$1" | cut -d' ' -f1; }
 
 stamp() { date +%Y%m%d-%H%M%S; }
@@ -72,7 +75,7 @@ quit_handy() { osascript -e 'quit app "Handy"' 2>/dev/null || true; sleep 1; }
 # turned "after the expiry" into "after the ex parte".
 settings() {
   if [ -f "$STORE" ]; then cp "$STORE" "$STORE.backup-$(stamp)"; fi
-  osascript -l JavaScript - "$STORE" "$HERE/../legal-words.txt" "$1" "$2" "$3" <<'JS'
+  osascript -l JavaScript - "$STORE" "$(ours legal-words.txt)" "$1" "$2" "$3" <<'JS'
 function run([store, list, model, language, words]) {
   ObjC.import('Foundation');
   const read = p => {
@@ -89,6 +92,7 @@ function run([store, list, model, language, words]) {
     s.selected_model = model;
     s.selected_language = language;
     s.append_trailing_space = true;
+    s.onboarding_completed = true;  // go straight to the permissions screen; the model is already chosen
     // Press, speak, press again; or hold for the whole sentence. Handy's own limit
     // between a press and a hold is 300 ms, too short for many people.
     s.shortcut_activation = 'hold_or_toggle';

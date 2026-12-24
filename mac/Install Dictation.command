@@ -34,7 +34,7 @@ settings "$FAST_ID" en remove
 echo "4/5 Adding legal words and voice commands..."
 mkdir -p "$DATA/hooks"
 for f in transcription legal-fixes.txt; do
-  SRC="$HERE/$f"; [ -f "$SRC" ] || SRC="$HERE/../$f"
+  SRC="$(ours "$f")"
   DST="$DATA/hooks/$f"
   if [ -f "$DST" ] && ! cmp -s "$SRC" "$DST"; then cp "$DST" "$DST.backup-$(stamp)"; fi
   cp "$SRC" "$DST"
@@ -45,6 +45,7 @@ echo "5/5 Starting Handy..."
 open "/Applications/Handy.app"
 echo
 echo "Done. Press Option+Space, speak, then press it again: the text types where your cursor is."
-echo "When the Mac asks, allow Microphone and Accessibility for Handy."
+echo "Handy now asks for two permissions: allow Microphone and Accessibility."
+echo "If words come out wrong, raise the microphone level in System Settings > Sound > Input."
 echo "For Hindi, Bengali or Arabic, open \"Choose Language.command\"."
 read -r -p "Press Enter to close" || true

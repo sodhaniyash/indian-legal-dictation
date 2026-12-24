@@ -22,9 +22,16 @@
 
 You need Windows 10 or 11, a microphone and about 1 GB of free space. No graphics card is needed. If Windows says **Smart App Control** blocked the file, there is no "Run anyway" button, and we do not have a way round that yet.
 
-## Mac
+## Mac: four steps
 
-Click the green **Code** button above, then **Download ZIP**, and open it. In the `mac` folder, right-click `Install Dictation.command` and choose **Open**. Allow Microphone and Accessibility for Handy when asked. Then press **Option + Space**, speak, and press it again.
+### [⬇ Download for Mac](../../releases/latest/download/Indian-Legal-Dictation-Mac.zip)
+
+1. **Open the downloaded zip file,** then the folder inside it, and double-click **Install Dictation**.
+2. **Your Mac will probably block it the first time,** because this is a new, free program that Apple has not checked. Click **Done**. Open **System Settings > Privacy & Security**, scroll down to **Security**, click **Open Anyway** and enter your Mac password. The button stays there for about an hour.
+3. **A text window opens and downloads about 600 MB.** When it says Done, the Handy app asks for two permissions. Allow **Microphone** and **Accessibility**.
+4. **Click where you want the text, press Option + Space, speak, then press Option + Space again.**
+
+It is made for Apple silicon Macs (M1 or later). It should also install on Intel Macs, but we have not tested that. To speak another language, open **Choose Language** in the same folder.
 
 ## What you can say
 
@@ -36,7 +43,7 @@ Click the green **Code** button above, then **Download ZIP**, and open it. In th
 | "scratch that" | removes the last sentence |
 | "correct plaintiff to petitioner" | said on its own, fixes a word in your last dictation |
 
-To speak Hindi, Bengali or Arabic, open **Indian Legal Dictation** from the Start menu and choose the language. On a Mac, open `Choose Language.command`.
+To speak Hindi, Bengali or Arabic, open **Indian Legal Dictation** from the Start menu and choose the language.
 
 **Always check section numbers, article numbers, names and dates before you file.** In testing, "Section 103" was once typed as "Section 13".
 
