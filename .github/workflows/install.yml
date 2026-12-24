@@ -22,7 +22,8 @@ jobs:
           H=/Applications/Handy.app/Contents/MacOS/Handy
           "$H" --list-models
           "$H" --transcribe-file t.wav | tee out.txt
-          grep -i "learned counsel" out.txt
-          HANDY_HOOK_TEST=1 "$HOME/Library/Application Support/com.pais.handy/hooks/transcription" < out.txt
+          # What gets typed is the transcript after the rules.
+          HANDY_HOOK_TEST=1 "$HOME/Library/Application Support/com.pais.handy/hooks/transcription" < out.txt | tee typed.txt
+          grep -i "learned counsel filed the vakalatnama under Section 138" typed.txt
           "$H" --transcribe-file t.wav --model bengali-whisper-medium-handy
       - run: '"mac/Uninstall Dictation.command" < /dev/null'
