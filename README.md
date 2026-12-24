@@ -12,6 +12,7 @@
 
 1. **Open the file you downloaded** and click Next. It downloads about 600 MB once. No administrator password is needed.
    Windows may show a blue box saying "Windows protected your PC", because this is a new, free program without a paid certificate. Click **More info**, then **Run anyway**.
+   If your browser refuses to download it, choose **Keep** in the downloads list (Ctrl + J), or use the [zip version](../../releases/latest/download/Indian-Legal-Dictation-Setup.zip) and open the file inside.
 2. **Click where you want the text,** in Word or anywhere else.
 3. **Hold Ctrl + Space, speak, and let go.**
 
