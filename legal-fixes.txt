@@ -76,3 +76,16 @@ punchenama => panchnama
 khassra => khasra
 Surfacesy Act => SARFAESI Act
 Zinni orders => zimni orders
+punchnama => panchnama
+her sridhan => her stridhan
+amicus curia => amicus curiae
+co-parcener => coparcener
+# Spellings used by Indian courts
+dishonored => dishonoured
+offense => offence
+offenses => offences
+defense => defence
+defenses => defences
+favor => favour
+favorable => favourable
+honorable => honourable

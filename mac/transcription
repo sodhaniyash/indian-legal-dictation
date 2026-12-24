@@ -36,6 +36,8 @@ if (open(my $fh,'<:encoding(UTF-8)',$fixes)) {
         next if $l =~ /^\s*(#|$)/;
         my ($from,$to) = map { s/^\s+|\s+$//gr } split /=>/, $l, 2;
         next unless defined $to && length $from;
+        # Keep the capital letter if the phrase starts a sentence.
+        $t =~ s/(^|[.!?]\s+)\Q$from\E(?![\w'-])/$1\u$to/gi;
         $t =~ s/(?<![\w'-])\Q$from\E(?![\w'-])/$to/gi;
     }
     close $fh;

@@ -50,6 +50,8 @@ same('One of the two witnesses signed after thirty days.');
 same('This section deals with ten persons.');
 same('The articles were seized by three officers.');
 same('Rule 11 was amended.');
+is(hook('Heard. Race judicata applies to the offense.'), 'Heard. Res judicata applies to the offence.', 'fix keeps the sentence capital');
+is(hook('the honorable Supreme Court held so.'), "The Hon'ble Supreme Court held so.", 'longer fixes win');
 
 hook('Hearing on 15th May, reply by 5th May.');
 is((stat "$d/last_dictation.txt")[2] & 077, 0, 'last dictation is private to the user');
