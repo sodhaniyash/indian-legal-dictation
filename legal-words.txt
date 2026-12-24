@@ -1,50 +1,40 @@
 Hon'ble
-learned counsel
-petitioner
-respondent
-appellant
-impugned
-writ petition
-Article 226
-Article 32
-special leave petition
-SLP
 vakalatnama
-affidavit
-deponent
-interlocutory application
-ad interim injunction
-ex parte
-sub judice
 res judicata
+sub judice
+suo motu
+ex parte
 prima facie
 locus standi
-suo motu
-mesne profits
-caveat
-condonation of delay
-anticipatory bail
-Bharatiya Nyaya Sanhita
 Bharatiya Nagarik Suraksha Sanhita
+Bharatiya Nyaya Sanhita
 Bharatiya Sakshya Adhiniyam
-BNS
-BNSS
-BSA
-CrPC
-CPC
-IPC
-Code of Civil Procedure
-Negotiable Instruments Act
-Order VIII Rule 1
-Section 138
-plaint
-written statement
-decree
-Division Bench
-Registry
 Tehsildar
-mutation
+Naib Tehsildar
+Patwari
+panchnama
 khatian
-Lok Adalat
-High Court
-Supreme Court of India
+khatauni
+jamabandi
+mesne profits
+certiorari
+quo warranto
+audi alteram partem
+stare decisis
+obiter dicta
+per incuriam
+mutatis mutandis
+mens rea
+actus reus
+laches
+detenu
+coparcener
+karta
+caveator
+Munsif
+Sub-Registrar
+Sessions Judge
+SARFAESI Act
+Debts Recovery Tribunal
+Article 226
+Order VII Rule 11

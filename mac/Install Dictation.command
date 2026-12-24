@@ -19,6 +19,11 @@ if [ ! -d /Applications/Handy.app ]; then
   hdiutil detach "$MNT" -quiet || true
   rm -f "$DMG"
 fi
+# The voice commands need Handy 0.10.0 or newer. Never replace an app silently.
+HAVE=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' /Applications/Handy.app/Contents/Info.plist 2>/dev/null || echo 0)
+if [ "$(printf '%s\n' 0.10.0 "$HAVE" | sort -t. -k1,1n -k2,2n -k3,3n | head -1)" != 0.10.0 ]; then
+  echo "   Your Handy is version $HAVE. Update it to 0.10.0 or newer from inside Handy, or voice commands will not work."
+fi
 
 echo "2/5 Downloading the speech model (1.6 GB, one time)..."
 mkdir -p "$DATA/models"
@@ -43,7 +48,7 @@ function run(argv) {
   s.custom_words = Array.from(new Set([...(s.custom_words || []), ...words]));
   s.selected_model = 'turbo';
   s.append_trailing_space = true;
-  s.autostart_enabled = true;
+  if (!raw) s.autostart_enabled = true;  // new installs only: respect an existing choice
   $(JSON.stringify(j, null, 2)).writeToFileAtomicallyEncodingError(store, true, $.NSUTF8StringEncoding, null);
 }
 JS
@@ -63,4 +68,4 @@ open -a Handy
 echo
 echo "Done. Hold Option+Space, speak, let go: the text types where your cursor is."
 echo "When the Mac asks, allow Microphone and Accessibility for Handy."
-read -r -p "Press Enter to close"
+read -r -p "Press Enter to close" || true

@@ -19,6 +19,10 @@ sub same { is(hook($_[0]), $_[0], "unchanged: $_[0]") }
 # Ordinary legal sentences must come through untouched.
 open(my $b, '<:encoding(UTF-8)', "$FindBin::Bin/../benchmark/sentences.txt") or die $!;
 while (<$b>) { chomp; same($_) if length }
+for my $set (qw(dev heldout)) {
+    open(my $s, '<:encoding(UTF-8)', "$FindBin::Bin/../benchmark/$set.txt") or die $!;
+    while (<$s>) { chomp; tr/[]//d; same($_) if length }
+}
 same('It was filed within the period of limitation.');
 same('Please delete that clause from the draft.');
 same('See the next line of the order.');
@@ -30,6 +34,13 @@ is(hook('First point new paragraph second point'), "First point\n\nSecond point"
 is(hook('the Act open bracket as amended close bracket applies'), 'The Act (as amended) applies', 'brackets');
 is(hook('Keep this. Drop this. Scratch that. And go on.'), 'Keep this. And go on.', 'scratch that');
 is(hook('It is hit by race judicata.'), 'It is hit by res judicata.', 'mishearing fixed');
+
+is(hook('It is barred under order 8 rule 1 of the Code.'), 'It is barred under Order VIII Rule 1 of the Code.', 'order and rule, digits');
+is(hook('Apply under Order thirty-nine, Rule one.'), 'Apply under Order XXXIX Rule 1.', 'order and rule, words');
+is(hook('Apply under Order 39 Rules 1 and 2.'), 'Apply under Order XXXIX Rules 1 and 2.', 'order with two rules');
+is(hook('Apply under order vii rule 11.'), 'Apply under Order VII Rule 11.', 'order already roman');
+same('The Court passed an order. Rule 11 was not considered.');
+same('By order 12 persons were removed.');
 
 hook('Hearing on 15th May, reply by 5th May.');
 is((stat "$d/last_dictation.txt")[2] & 077, 0, 'last dictation is private to the user');

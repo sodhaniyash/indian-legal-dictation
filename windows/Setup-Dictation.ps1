@@ -26,7 +26,8 @@ Write-Host "3/4 Adding legal words and settings..." -ForegroundColor Cyan
 Get-Process handy -ErrorAction SilentlyContinue | Stop-Process -Force
 $store = Join-Path $data 'settings_store.json'
 $words = Get-Content (Join-Path $here '..\legal-words.txt') -Encoding UTF8 | Where-Object { $_.Trim() -ne '' } | ForEach-Object { $_.Trim() }
-if (Test-Path $store) {
+$existing = Test-Path $store
+if ($existing) {
     Copy-Item $store "$store.backup-$(Get-Date -Format yyyyMMdd-HHmmss)"
     $json = Get-Content $store -Raw -Encoding UTF8 | ConvertFrom-Json
 } else { $json = [pscustomobject]@{ settings = [pscustomobject]@{} } }
@@ -37,7 +38,7 @@ $merged = @($old + $words | Select-Object -Unique)
 $s | Add-Member custom_words $merged -Force
 $s | Add-Member selected_model 'turbo' -Force
 $s | Add-Member append_trailing_space $true -Force
-$s | Add-Member autostart_enabled $true -Force
+if (-not $existing) { $s | Add-Member autostart_enabled $true -Force }  # respect an existing choice
 # Windows PowerShell's "-Encoding UTF8" adds a byte-order mark that breaks JSON parsers.
 [IO.File]::WriteAllText($store, ($json | ConvertTo-Json -Depth 20), (New-Object Text.UTF8Encoding $false))
 
