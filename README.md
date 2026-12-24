@@ -8,11 +8,11 @@
 
 ## Windows: three steps
 
-### [⬇ Download for Windows](../../releases/latest/download/Indian-Legal-Dictation-Setup.exe)
+### [⬇ Download for Windows](../../raw/downloads/Indian-Legal-Dictation-Setup.exe)
 
 1. **Open the file you downloaded** and click Next. It downloads about 600 MB once. No administrator password is needed.
    Windows may show a blue box saying "Windows protected your PC", because this is a new, free program without a paid certificate. Click **More info**, then **Run anyway**.
-   If your browser refuses to download it, choose **Keep** in the downloads list (Ctrl + J), or use the [zip version](../../releases/latest/download/Indian-Legal-Dictation-Setup.zip) and open the file inside.
+   If your browser refuses to download it, choose **Keep** in the downloads list (Ctrl + J), or use the [zip version](../../raw/downloads/Indian-Legal-Dictation-Setup.zip) and open the file inside.
 2. **Click where you want the text,** in Word or anywhere else.
 3. **Press Ctrl + Space, speak, then press Ctrl + Space again.** Esc cancels.
 
@@ -24,7 +24,7 @@ You need Windows 10 or 11, a microphone and about 1 GB of free space. No graphic
 
 ## Mac: four steps
 
-### [⬇ Download for Mac](../../releases/latest/download/Indian-Legal-Dictation-Mac.zip)
+### [⬇ Download for Mac](../../raw/downloads/Indian-Legal-Dictation-Mac.zip)
 
 1. **Open the downloaded zip file,** then the folder inside it, and double-click **Install Dictation**.
 2. **Your Mac will probably block it the first time,** because this is a new, free program that Apple has not checked. Click **Done**. Open **System Settings > Privacy & Security**, scroll down to **Security**, click **Open Anyway** and enter your Mac password. The button stays there for about an hour.
