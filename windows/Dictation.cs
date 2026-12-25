@@ -274,7 +274,7 @@ class Window : Form
 
     public Window()
     {
-        Text = "Indian Legal Dictation 0.3";
+        Text = "Indian Legal Dictation 0.3.1";
         Font = new Font("Segoe UI", 11);
         BackColor = Color.White;
         AutoScaleMode = AutoScaleMode.Dpi;

@@ -11,7 +11,7 @@
 [Setup]
 AppId={{7B0C6C0E-6C1B-4B7E-9C55-1D1A5B1E8F31}
 AppName=Indian Legal Dictation
-AppVersion=0.3.0
+AppVersion=0.3.1
 AppPublisher=sodhaniyash
 AppPublisherURL=https://github.com/sodhaniyash/indian-legal-dictation
 DefaultDirName={localappdata}\Programs\Indian Legal Dictation

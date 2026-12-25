@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 (25 December 2026)
+- "Two crore" is no longer typed as "to crore", nor "yaar" as "yar".
+- Install tested on Intel Macs.
+
 ## 0.3.0 (24 December 2026)
 - Windows: one installer to double-click, a small window to practise in and choose the language, and an uninstaller.
 - Windows now gets the legal fixes, citations and voice commands.
