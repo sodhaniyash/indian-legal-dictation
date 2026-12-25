@@ -1,0 +1,25 @@
+name: Wrong word or problem
+description: Tell us what went wrong. No technical words needed.
+body:
+  - type: markdown
+    attributes:
+      value: "**Everything here is public. Do not include client names, case details or recordings of real matters.**"
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong?
+      description: "For a wrong word: what you said, and what was typed."
+    validations:
+      required: true
+  - type: dropdown
+    id: computer
+    attributes:
+      label: Your computer
+      options: [Windows 11, Windows 10, "Mac (M1 or later)", "Mac (Intel)"]
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language chosen
+      options: [English, "English, more accurate", "Hindi, or Hindi with English", Bengali, Arabic]
